@@ -103,6 +103,17 @@
      sur Vercel, remplace ce bloc par :
        <link rel="stylesheet" href="output.css">
      ============================================================ -->
+<script>
+  // ESPACE CHAUFFEUR = PAGE D'ACCUEIL. Le site public reste accessible
+  // (bouton « Voir le site BOUA Trans », ou adresse …/#site) ; une carte
+  // DeCA (#deca=…) s'ouvre toujours directement.
+  (function(){
+    var h = location.hash, voirSite = false;
+    try { voirSite = sessionStorage.getItem('boua-voir-site') === '1'; } catch (e) {}
+    if(h === '#site'){ voirSite = true; try { sessionStorage.setItem('boua-voir-site', '1'); } catch (e) {} }
+    if(!voirSite && !/^#deca=/.test(h)) document.documentElement.classList.add('ch-accueil');
+  })();
+</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // ----------------------------------------------------------
@@ -267,6 +278,15 @@
   .fv2-total td{ background: #1F3A5F; }
   .fv2-total .fv2-case{ font-weight: 800; }
   .fv2-pied{ margin-top: 30px; padding-top: 6px; border-top: 2px solid #1F3A5F; font-size: 9.5px; color: #6B7280; }
+  /* ---------- Espace chauffeur = accueil du site ---------- */
+  html.ch-accueil #chauffeurModal{ display: flex !important; padding: 0; }
+  html.ch-accueil body{ overflow: hidden; }
+  html.ch-accueil #chauffeurModalOverlay{ background: #0F1F38; backdrop-filter: none; }
+  html.ch-accueil #chauffeurModalBoite{ width: 100%; max-width: 560px; height: 100%; max-height: none; border-radius: 0; }
+  html.ch-accueil #chauffeurModalClose{ display: none; }
+  .ch-seulement-accueil{ display: none; }
+  html.ch-accueil .ch-seulement-accueil{ display: block; }
+  html.ch-accueil #chauffeurViewLogin, html.ch-accueil #chauffeurViewSignup, html.ch-accueil #chauffeurViewNonReconnu{ max-width: 420px; margin: 0 auto; padding-top: 8px; }
   /* ---------- Espace chauffeur : application plein écran ---------- */
   #chauffeurModal.ch-plein{ padding: 0; }
   #chauffeurModal.ch-plein #chauffeurModalBoite{ width: 100%; max-width: 560px; height: 100%; max-height: none; border-radius: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -1827,6 +1847,10 @@
 
     <!-- VUE 1 : CONNEXION / CRÉATION DE COMPTE CHAUFFEUR -->
     <div id="chauffeurViewLogin">
+      <div class="ch-seulement-accueil text-center pt-6 pb-6">
+        <p class="ch-logo !text-4xl">BOUA<span>trans</span></p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-cream/50 mt-1">Transport routier · Yuncos (Toledo)</p>
+      </div>
       <h3 class="text-2xl font-bold text-navy dark:text-white mb-1.5">Espace Chauffeur</h3>
       <p class="text-sm text-slate-500 dark:text-cream/60 mb-6">Connecte-toi pour voir tes missions.</p>
 
@@ -1848,6 +1872,12 @@
       <p class="text-sm text-center text-slate-500 dark:text-cream/60 mt-5">
         Pas encore de compte ? <button id="chauffeurSwitchToSignup" class="text-amberdark font-semibold hover:underline">Créer un compte</button>
       </p>
+      <div class="ch-seulement-accueil mt-8 pt-5 border-t border-slate-200 dark:border-white/10">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-ch-voir-site class="text-sm font-semibold border-2 border-navy/15 dark:border-white/15 text-navy dark:text-cream rounded-xl py-3">🌐 Voir le site</button>
+          <button type="button" data-ch-admin class="text-sm font-semibold border-2 border-navy/15 dark:border-white/15 text-navy dark:text-cream rounded-xl py-3">🔐 Administration</button>
+        </div>
+      </div>
     </div>
 
     <!-- VUE 2 : CRÉATION DE COMPTE CHAUFFEUR (profil personnalisé, accès immédiat) -->
@@ -2074,7 +2104,7 @@
             <button type="button" data-ch-onglet="localisations"><span class="ch-menu-ic bg-slate-100">📍</span>Localisations</button>
             <hr>
             <button type="button" data-ch-onglet="profil"><span class="ch-menu-ic bg-slate-100">⚙️</span>Configuration</button>
-            <button type="button" id="chQuitterEspace"><span class="ch-menu-ic bg-slate-100">↩</span>Revenir au site</button>
+            <button type="button" id="chQuitterEspace"><span class="ch-menu-ic bg-slate-100">🌐</span>Voir le site BOUA Trans</button>
             <button type="button" id="chauffeurLogoutBtn" class="!text-red-500"><span class="ch-menu-ic bg-red-50">⎋</span>Déconnexion</button>
           </nav>
         </aside>
@@ -2944,6 +2974,31 @@ function fermerModaleChauffeur(){
 }
 
 document.getElementById('chauffeurLoginBtn').addEventListener('click', ouvrirModaleChauffeur);
+// --- Espace chauffeur = accueil du site ---
+function voirLeSitePublic(){
+  try { sessionStorage.setItem('boua-voir-site', '1'); } catch (e) {}
+  document.documentElement.classList.remove('ch-accueil');
+  fermerModaleChauffeur();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-ch-voir-site]').forEach(b => b.addEventListener('click', voirLeSitePublic));
+document.querySelectorAll('[data-ch-admin]').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('adminAccessBtn').click();
+}));
+if(document.documentElement.classList.contains('ch-accueil')){
+  chauffeurModal.classList.remove('hidden');
+  chauffeurModal.classList.add('flex');
+  afficherVueChauffeur('login');
+  // La session du chauffeur est retrouvée par Firebase quelques instants après l'ouverture
+  quandFirebasePret(() => {
+    let premier = true;
+    window._authFns.onAuthStateChanged(window._auth, (u) => {
+      if(chauffeurModal.classList.contains('hidden')) return;
+      if(u || premier) verifierEtOuvrirEspaceChauffeur();
+      premier = false;
+    });
+  });
+}
 document.getElementById('chauffeurLoginBtnMobile').addEventListener('click', ouvrirModaleChauffeur);
 chauffeurModalClose.addEventListener('click', fermerModaleChauffeur);
 chauffeurModalOverlay.addEventListener('click', fermerModaleChauffeur);
@@ -3605,7 +3660,7 @@ function ouvrirTiroirCh(){ chTiroir.classList.add('ouvert'); chTiroir.setAttribu
 function fermerTiroirCh(){ chTiroir.classList.remove('ouvert'); chTiroir.setAttribute('aria-hidden', 'true'); }
 document.getElementById('chMenuBtn').addEventListener('click', ouvrirTiroirCh);
 chTiroir.addEventListener('click', (e) => { if(e.target.closest('[data-ch-fermer-tiroir],[data-ch-onglet],#chQuitterEspace,#chauffeurLogoutBtn')) fermerTiroirCh(); });
-document.getElementById('chQuitterEspace').addEventListener('click', fermerModaleChauffeur);
+document.getElementById('chQuitterEspace').addEventListener('click', voirLeSitePublic);
 function apresChangementOngletCh(nom){
   document.getElementById('chTitrePanneau').textContent = TITRES_PANNEAUX_CH[nom] || '';
   document.getElementById('chContenu').scrollTop = 0;
