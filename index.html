@@ -267,6 +267,100 @@
   .fv2-total td{ background: #1F3A5F; }
   .fv2-total .fv2-case{ font-weight: 800; }
   .fv2-pied{ margin-top: 30px; padding-top: 6px; border-top: 2px solid #1F3A5F; font-size: 9.5px; color: #6B7280; }
+  /* ---------- Espace chauffeur : application plein écran ---------- */
+  #chauffeurModal.ch-plein{ padding: 0; }
+  #chauffeurModal.ch-plein #chauffeurModalBoite{ width: 100%; max-width: 560px; height: 100%; max-height: none; border-radius: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  #chauffeurModal.ch-plein #chauffeurModalClose{ display: none; }
+  .ch-app{ display: flex; flex-direction: column; height: 100%; min-height: 0; background: #F8FAFC; }
+  .ch-app.hidden{ display: none; }
+  .dark .ch-app{ background: #0F1F38; }
+  .ch-barre{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); background: #fff; border-bottom: 1px solid #E2E8F0; }
+  .dark .ch-barre{ background: #1C3358; border-color: rgba(255,255,255,.08); }
+  .ch-icone-btn{ width: 46px; height: 46px; border-radius: 14px; background: #F1F5F9; color: #0F1F38; display: flex; align-items: center; justify-content: center; }
+  .dark .ch-icone-btn{ background: rgba(255,255,255,.08); color: #F5F3ED; }
+  .ch-logo{ font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 1.7rem; letter-spacing: .5px; color: #0F1F38; line-height: 1; text-align: center; }
+  .ch-logo span{ color: #E8A33D; margin-left: 2px; }
+  .dark .ch-logo{ color: #F5F3ED; }
+  .ch-avatar{ width: 46px; height: 46px; border-radius: 999px; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ch-contenu{ flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 24px; -webkit-overflow-scrolling: touch; }
+  .ch-titre{ font-size: 1.15rem; font-weight: 800; color: #0F1F38; margin-bottom: 12px; }
+  .ch-titre:empty{ display: none; }
+  .dark .ch-titre{ color: #fff; }
+  .ch-nav-bas{ display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid #E2E8F0; padding-bottom: env(safe-area-inset-bottom); }
+  .dark .ch-nav-bas{ background: #1C3358; border-color: rgba(255,255,255,.08); }
+  .ch-nav-bas button{ position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 2px 10px; font-size: .72rem; font-weight: 600; color: #64748B; }
+  .ch-nav-bas button.actif{ color: #C7862A; }
+  .dark .ch-nav-bas button{ color: rgba(245,243,237,.6); }
+  .dark .ch-nav-bas button.actif{ color: #E8A33D; }
+  .ch-pastille{ position: absolute; top: 4px; left: 55%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #EF4444; color: #fff; font-size: .65rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .ch-pastille.hidden{ display: none; }
+  /* Menu latéral */
+  .ch-tiroir{ position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+  .ch-tiroir-fond{ position: absolute; inset: 0; background: rgba(15,31,56,.45); opacity: 0; transition: opacity .2s; }
+  .ch-tiroir-panneau{ position: absolute; top: 0; bottom: 0; left: 0; width: min(82%, 340px); background: #fff; padding: 20px 16px; padding-top: max(20px, env(safe-area-inset-top)); overflow-y: auto; transform: translateX(-102%); transition: transform .22s ease; box-shadow: 8px 0 30px rgba(0,0,0,.15); }
+  .dark .ch-tiroir-panneau{ background: #1C3358; }
+  .ch-tiroir.ouvert{ pointer-events: auto; }
+  .ch-tiroir.ouvert .ch-tiroir-fond{ opacity: 1; }
+  .ch-tiroir.ouvert .ch-tiroir-panneau{ transform: none; }
+  .ch-menu{ display: flex; flex-direction: column; }
+  .ch-menu hr{ border: 0; border-top: 1px solid #E2E8F0; margin: 8px 0; }
+  .dark .ch-menu hr{ border-color: rgba(255,255,255,.08); }
+  .ch-menu button{ display: flex; align-items: center; gap: 14px; padding: 9px 6px; font-size: 1rem; font-weight: 500; color: #0F1F38; border-radius: 12px; text-align: left; }
+  .dark .ch-menu button{ color: #F5F3ED; }
+  .ch-menu button.actif{ background: #FFF7E8; }
+  .dark .ch-menu button.actif{ background: rgba(232,163,61,.15); }
+  .ch-menu-ic{ width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .dark .ch-menu-ic{ background: rgba(255,255,255,.08) !important; }
+  /* Voyages */
+  .ch-recherche{ display: flex; align-items: center; gap: 10px; background: #EEF2F7; border-radius: 14px; padding: 12px 14px; color: #64748B; margin-bottom: 12px; }
+  .ch-recherche input{ flex: 1; background: transparent; outline: none; font-size: 1rem; color: #0F1F38; min-width: 0; }
+  .dark .ch-recherche{ background: rgba(255,255,255,.08); }
+  .dark .ch-recherche input{ color: #F5F3ED; }
+  .ch-filtres{ display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .ch-filtres button{ white-space: nowrap; padding: 9px 16px; border-radius: 999px; font-size: .88rem; font-weight: 600; background: #EEF2F7; color: #475569; border: 2px solid transparent; }
+  .ch-filtres button.actif{ background: #0F1F38; color: #fff; }
+  .ch-filtres button.alerte{ border-color: #E8A33D; background: #FFF7E8; color: #C7862A; }
+  .ch-filtres button.alerte.actif{ background: #E8A33D; color: #0F1F38; }
+  .dark .ch-filtres button{ background: rgba(255,255,255,.08); color: rgba(245,243,237,.8); }
+  .dark .ch-filtres button.actif{ background: #E8A33D; color: #0F1F38; }
+  .ch-groupe{ font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64748B; margin: 14px 2px 8px; }
+  .ch-groupe.alerte{ color: #C2410C; }
+  .ch-carte{ display: block; width: 100%; text-align: left; background: #fff; border-radius: 16px; padding: 14px 16px; border-left: 5px solid #3B82F6; box-shadow: 0 1px 3px rgba(15,31,56,.08); }
+  .dark .ch-carte{ background: #1C3358; }
+  .ch-carte.carga, .ch-carte.ruta{ border-left-color: #E8A33D; }
+  .ch-carte.descarga, .ch-carte.retard{ border-left-color: #EF4444; }
+  .ch-carte.cerrado{ border-left-color: #1B7A72; }
+  .ch-carte.annule{ border-left-color: #94A3B8; opacity: .7; }
+  .ch-point{ display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 8px; vertical-align: middle; }
+  .ch-badge{ font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; background: #EFF6FF; color: #2563EB; }
+  .ch-badge.carga, .ch-badge.ruta{ background: #FFF7E8; color: #C7862A; }
+  .ch-badge.descarga, .ch-badge.retard{ background: #FEE2E2; color: #DC2626; }
+  .ch-badge.cerrado{ background: rgba(27,122,114,.12); color: #1B7A72; }
+  .ch-badge.annule{ background: #F1F5F9; color: #64748B; }
+  .ch-raccourci{ display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border-radius: 14px; padding: 12px 4px; font-size: .78rem; font-weight: 600; color: #0F1F38; box-shadow: 0 1px 3px rgba(15,31,56,.08); }
+  .ch-raccourci span{ font-size: 1.4rem; }
+  .dark .ch-raccourci{ background: #1C3358; color: #F5F3ED; }
+  .ch-stat{ background: #fff; border-radius: 14px; padding: 10px; text-align: center; box-shadow: 0 1px 3px rgba(15,31,56,.08); }
+  .ch-stat b{ display: block; font-family: "JetBrains Mono", monospace; font-size: 1.15rem; color: #0F1F38; }
+  .ch-stat small{ font-size: .68rem; color: #64748B; }
+  .dark .ch-stat{ background: #1C3358; }
+  .dark .ch-stat b{ color: #fff; }
+  .ch-compteur{ background: #0F1F38; color: #F5F3ED; border-radius: 18px; padding: 16px; }
+  .ch-compteur .gros{ font-family: "JetBrains Mono", monospace; font-size: 2rem; font-weight: 800; color: #E8A33D; line-height: 1.1; }
+  .ch-etapes{ position: relative; margin: 6px 0 4px; }
+  .ch-etape{ display: flex; gap: 12px; padding-bottom: 14px; position: relative; }
+  .ch-etape::before{ content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: #E2E8F0; }
+  .ch-etape:last-child::before{ display: none; }
+  .ch-etape i{ width: 28px; height: 28px; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: .8rem; font-weight: 800; background: #E2E8F0; color: #64748B; }
+  .ch-etape.faite i{ background: #1B7A72; color: #fff; }
+  .ch-etape.encours i{ background: #E8A33D; color: #0F1F38; }
+  .ch-km-champ{ width: 100%; font-family: "JetBrains Mono", monospace; font-size: 1.8rem; font-weight: 800; text-align: center; padding: 12px; border-radius: 14px; border: 2px solid #E8A33D; background: #fff; color: #0F1F38; }
+  .dark .ch-km-champ{ background: #0F1F38; color: #fff; }
+  .ch-bouton-action{ width: 100%; font-weight: 800; font-size: 1rem; padding: 15px; border-radius: 14px; background: #E8A33D; color: #0F1F38; }
+  .ch-bouton-action:disabled{ opacity: .5; }
+  .ch-bouton-action.vert{ background: #1B7A72; color: #fff; }
+  .ch-bouton-action.bleu{ background: #0F1F38; color: #fff; }
+  .dark .ch-bouton-action.bleu{ background: #F5F3ED; color: #0F1F38; }
   .ch-onglet{ font-size: 0.78rem; font-weight: 600; padding: 7px 12px; border-radius: 999px; white-space: nowrap; color: #64748B; background: #F1F5F9; }
   .ch-onglet.actif{ background: #0F1F38; color: #E8A33D; }
   .dark .ch-onglet{ background: rgba(255,255,255,0.08); color: rgba(245,243,237,0.75); }
@@ -1788,31 +1882,66 @@
       </p>
     </div>
 
-    <!-- VUE 3 : ESPACE PERSONNEL DU CHAUFFEUR -->
-    <div id="chauffeurViewDashboard" class="hidden">
-      <div class="flex items-center gap-3 mb-4 pr-6">
-        <span id="chAvatar" class="w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-white font-bold text-lg" style="background:#E8A33D"></span>
-        <div class="flex-1 min-w-0">
-          <h3 id="chBonjour" class="text-lg sm:text-xl font-bold text-navy dark:text-white leading-tight">Bonjour</h3>
-          <p class="text-xs text-slate-500 dark:text-cream/60 truncate"><span id="chauffeurEmailDisplay"></span> <span id="chMatriculaAffiche" class="font-mono-num"></span></p>
+    <!-- VUE 3 : ESPACE CHAUFFEUR — application plein écran (menu latéral, voyages, compteur km) -->
+    <div id="chauffeurViewDashboard" class="hidden ch-app">
+      <header class="ch-barre">
+        <button type="button" id="chMenuBtn" class="ch-icone-btn" aria-label="Ouvrir le menu">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <p class="ch-logo">BOUA<span>trans</span></p>
+        <button type="button" id="chAvatar" data-ch-onglet="profil" class="ch-avatar" style="background:#E8A33D" aria-label="Mon compte"></button>
+      </header>
+
+      <div id="chContenu" class="ch-contenu">
+        <h2 id="chTitrePanneau" class="ch-titre"></h2>
+
+        <!-- Accueil -->
+        <div data-ch-panneau="inicio">
+          <h3 id="chBonjour" class="text-xl font-bold text-navy dark:text-white">Bonjour</h3>
+          <p id="chDateJour" class="text-xs text-slate-500 dark:text-cream/60 mb-4"></p>
+          <div id="chInicioViaje"></div>
+          <div id="chInicioStats" class="grid grid-cols-3 gap-2 my-4"></div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-ch-onglet="viajes" class="ch-raccourci"><span>🚚</span>Voyages</button>
+            <button type="button" data-ch-onglet="incident" class="ch-raccourci"><span>⚠️</span>Incident</button>
+            <button type="button" data-ch-onglet="repostaje" class="ch-raccourci"><span>⛽</span>Carburant</button>
+            <button type="button" data-ch-onglet="documentos" class="ch-raccourci"><span>📷</span>Documents</button>
+            <button type="button" data-ch-onglet="messages" class="ch-raccourci"><span>💬</span>Messages</button>
+            <button type="button" data-ch-onglet="km" class="ch-raccourci"><span>📍</span>Kilomètres</button>
+          </div>
+          <div id="chInicioProchain" class="mt-5"></div>
         </div>
-        <button id="chauffeurLogoutBtn" class="text-xs font-semibold text-slate-400 hover:text-amber">Déconnexion</button>
-      </div>
 
-      <div class="flex gap-1 overflow-x-auto pb-2 mb-4 -mx-1 px-1" role="tablist">
-        <button type="button" class="ch-onglet" data-ch-onglet="missions">🚚 Missions</button>
-        <button type="button" class="ch-onglet" data-ch-onglet="km">📍 Km</button>
-        <button type="button" class="ch-onglet" data-ch-onglet="repostaje">⛽ Repostaje</button>
-        <button type="button" class="ch-onglet" data-ch-onglet="incident">⚠️ Incident</button>
-        <button type="button" class="ch-onglet" data-ch-onglet="messages">💬 Messages <span id="chBadgeMessages" class="hidden ml-0.5 bg-red-500 text-white text-[0.65rem] font-bold rounded-full px-1.5"></span></button>
-        <button type="button" class="ch-onglet" data-ch-onglet="profil">👤 Profil</button>
-      </div>
+        <!-- Voyages -->
+        <div data-ch-panneau="viajes" class="hidden">
+          <label class="ch-recherche"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="chViajesRecherche" type="search" placeholder="Chercher un voyage, une destination…" autocomplete="off"></label>
+          <div id="chViajesFiltres" class="ch-filtres"></div>
+          <div id="chauffeurMissionsList" class="space-y-3"></div>
+          <p id="chauffeurMissionsEmpty" class="hidden text-sm text-slate-400 dark:text-cream/40 text-center py-10">Aucun voyage ici pour le moment.</p>
+        </div>
 
-      <!-- Missions (existant) -->
-      <div data-ch-panneau="missions">
-        <div id="chauffeurMissionsList" class="space-y-4"></div>
-        <p id="chauffeurMissionsEmpty" class="hidden text-sm text-slate-400 dark:text-cream/40 text-center py-6">Aucune mission qui t'est assignée pour le moment.</p>
-      </div>
+        <!-- Détail d'un voyage + compteur kilométrique -->
+        <div data-ch-panneau="viaje" class="hidden"><div id="chViajeDetalle"></div></div>
+
+        <!-- DeCA -->
+        <div data-ch-panneau="deca" class="hidden" id="chDecaPanneau">
+          <p id="chDecaVide" class="text-sm text-slate-400 dark:text-cream/40 text-center py-10">Aucun DeCA pour le moment. Ils apparaissent ici dès que le bureau les génère.</p>
+        </div>
+
+        <!-- Documents (feuilles scannées) -->
+        <div data-ch-panneau="documentos" class="hidden">
+          <button type="button" data-ch-action="scan-libre" class="w-full bg-amber hover:bg-amberdark text-navy font-bold py-3 rounded-xl mb-2">📷 Scanner une feuille (albarán, CMR…)</button>
+          <p class="mission-scan-etat text-xs text-teal font-medium mb-3 hidden" data-mission-etat="__libre__"></p>
+          <div id="chDocsListe" class="space-y-2"></div>
+        </div>
+
+        <!-- Localisations -->
+        <div data-ch-panneau="localisations" class="hidden">
+          <div id="chGpsEtat" class="rounded-xl border border-slate-200 dark:border-white/10 p-3 mb-3 text-sm"></div>
+          <button type="button" data-ch-action="position-maintenant" class="w-full border-2 border-navy dark:border-cream/40 text-navy dark:text-cream font-semibold py-2.5 rounded-xl mb-3">📍 Envoyer ma position maintenant</button>
+          <div id="chLocListe" class="space-y-2"></div>
+        </div>
 
       <!-- Kilomètres : début / fin de journée -->
       <div data-ch-panneau="km" class="hidden">
@@ -1907,6 +2036,48 @@
           <button type="submit" class="w-full bg-navy dark:bg-amber text-cream dark:text-navy font-bold py-3 rounded-full mt-2">Enregistrer mon profil</button>
           <p id="chProEtat" class="text-sm font-medium min-h-[1rem]"></p>
         </form>
+      </div>
+      </div><!-- /chContenu -->
+
+      <nav class="ch-nav-bas" aria-label="Navigation">
+        <button type="button" data-ch-onglet="inicio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6h-6v6H4z"/></svg>Accueil</button>
+        <button type="button" data-ch-onglet="viajes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 10h5l3 3v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Voyages</button>
+        <button type="button" data-ch-onglet="km"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M12 2v3"/></svg>Kilomètres</button>
+        <button type="button" data-ch-onglet="messages" class="relative"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages<span data-ch-badge class="hidden ch-pastille"></span></button>
+      </nav>
+
+      <!-- Menu latéral -->
+      <div id="chTiroir" class="ch-tiroir" aria-hidden="true">
+        <div class="ch-tiroir-fond" data-ch-fermer-tiroir></div>
+        <aside class="ch-tiroir-panneau">
+          <p class="ch-logo !text-left mb-5">BOUA<span>trans</span></p>
+          <div class="flex items-center gap-3 mb-2">
+            <span id="chAvatarTiroir" class="ch-avatar !w-14 !h-14 !text-xl"></span>
+            <div class="min-w-0">
+              <p id="chNomTiroir" class="font-bold text-navy dark:text-white leading-tight"></p>
+              <p class="text-xs text-slate-500 dark:text-cream/60 truncate"><span id="chauffeurEmailDisplay"></span></p>
+              <p class="text-xs text-slate-500 dark:text-cream/60 font-mono-num"><span id="chMatriculaAffiche"></span></p>
+            </div>
+          </div>
+          <span class="inline-block text-[0.7rem] font-semibold bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-cream/60 rounded-full px-3 py-1 mb-4">Espace chauffeur v2.0</span>
+          <nav class="ch-menu">
+            <button type="button" data-ch-onglet="inicio"><span class="ch-menu-ic bg-slate-100">🏠</span>Accueil</button>
+            <button type="button" data-ch-onglet="viajes"><span class="ch-menu-ic bg-blue-50">🚚</span>Voyages</button>
+            <button type="button" data-ch-onglet="deca"><span class="ch-menu-ic bg-indigo-50">▦</span>DeCA</button>
+            <hr>
+            <button type="button" data-ch-onglet="incident"><span class="ch-menu-ic bg-amber-50">⚠️</span>Incidents</button>
+            <button type="button" data-ch-onglet="repostaje"><span class="ch-menu-ic bg-green-50">⛽</span>Carburant</button>
+            <button type="button" data-ch-onglet="km"><span class="ch-menu-ic bg-violet-50">🕒</span>Kilomètres</button>
+            <hr>
+            <button type="button" data-ch-onglet="messages"><span class="ch-menu-ic bg-violet-50">💬</span>Messages <span id="chBadgeMessages" data-ch-badge class="hidden ch-pastille !static ml-auto"></span></button>
+            <button type="button" data-ch-onglet="documentos"><span class="ch-menu-ic bg-red-50">📄</span>Documents</button>
+            <button type="button" data-ch-onglet="localisations"><span class="ch-menu-ic bg-slate-100">📍</span>Localisations</button>
+            <hr>
+            <button type="button" data-ch-onglet="profil"><span class="ch-menu-ic bg-slate-100">⚙️</span>Configuration</button>
+            <button type="button" id="chQuitterEspace"><span class="ch-menu-ic bg-slate-100">↩</span>Revenir au site</button>
+            <button type="button" id="chauffeurLogoutBtn" class="!text-red-500"><span class="ch-menu-ic bg-red-50">⎋</span>Déconnexion</button>
+          </nav>
+        </aside>
       </div>
     </div>
 
@@ -2719,6 +2890,7 @@ function afficherVueChauffeur(vue){
   chauffeurViewDashboard.classList.toggle('hidden', vue !== 'dashboard');
   chauffeurViewNonReconnu.classList.toggle('hidden', vue !== 'non-reconnu');
   const large = vue === 'dashboard' || vue === 'signup';
+  chauffeurModal.classList.toggle('ch-plein', vue === 'dashboard');
   document.getElementById('chauffeurModalBoite').classList.toggle('max-w-sm', !large);
   document.getElementById('chauffeurModalBoite').classList.toggle('max-w-xl', large);
 }
@@ -2853,6 +3025,7 @@ chauffeurSignupForm.addEventListener('submit', async (e) => {
 async function deconnecterChauffeur(){
   const { signOut } = window._authFns;
   if(arreterEcouteMissions) arreterEcouteMissions();
+  arreterGps(); chMissions = []; chViajeOuvert = null;
   arreterCarnetChauffeur(); chauffeurCourant = null;
   if(arreterEcouteDecaChauffeur){ arreterEcouteDecaChauffeur(); arreterEcouteDecaChauffeur = null; }
   await signOut(window._auth);
@@ -2865,27 +3038,6 @@ document.getElementById('chauffeurLogoutBtnNonReconnu').addEventListener('click'
 // ---------- MES MISSIONS — temps réel + progression des étapes ----------
 const chauffeurMissionsList = document.getElementById('chauffeurMissionsList');
 const chauffeurMissionsEmpty = document.getElementById('chauffeurMissionsEmpty');
-
-function ecouterMesMissions(emailsChauffeur){
-  if(arreterEcouteMissions) arreterEcouteMissions();
-
-  const { collection, query, where, onSnapshot } = window._firestore;
-  const q = query(collection(window._db, "missions"), where("chauffeurEmail", "in", emailsChauffeur));
-
-  arreterEcouteMissions = onSnapshot(q, (snapshot) => {
-    if(snapshot.empty){
-      chauffeurMissionsList.innerHTML = '';
-      chauffeurMissionsEmpty.classList.remove('hidden');
-      return;
-    }
-    chauffeurMissionsEmpty.classList.add('hidden');
-    chauffeurMissionsList.innerHTML = snapshot.docs.map(docSnap => construireCarteMission(docSnap.id, docSnap.data())).join('');
-  }, (err) => {
-    console.error("Erreur d'écoute des missions :", err);
-    chauffeurMissionsEmpty.classList.remove('hidden');
-    chauffeurMissionsEmpty.textContent = "Impossible de charger tes missions (vérifie les règles Firestore).";
-  });
-}
 
 function construireCarteMission(id, mission){
   const etapeIndex = Number(mission.etapeIndex) || 0;
@@ -2926,7 +3078,7 @@ document.body.appendChild(chScanInput);
 chauffeurMissionsList.addEventListener('click', (e) => {
   const b = e.target.closest('.mission-scan-btn');
   if(!b) return;
-  missionScanChauffeur = { id: b.dataset.missionId, trajet: b.dataset.trajet };
+  missionScanChauffeur = { id: b.dataset.missionId, trajet: b.dataset.trajet, cleEtat: b.dataset.missionId };
   const repli = () => { chScanInput.value = ''; chScanInput.click(); };
   if(!cameraDirectPossible()) return repli();
   ouvrirScannerDirect({ titre: `Feuille du voyage ${b.dataset.trajet}` }).then(prises => {
@@ -2939,7 +3091,7 @@ chScanInput.addEventListener('change', () => {
   if(fichiers.length && missionScanChauffeur) envoyerFeuilleChauffeur(missionScanChauffeur, fichiers.map(f => ({ fichier: f })));
 });
 async function envoyerFeuilleChauffeur(m, elements){
-  const etat = () => document.querySelector(`[data-mission-etat="${CSS.escape(m.id)}"]`);
+  const etat = () => document.querySelector(`[data-mission-etat="${CSS.escape(m.cleEtat || m.id)}"]`);
   const dire = (t) => { const el = etat(); if(el){ el.textContent = t; el.classList.remove('hidden'); } };
   const u = window._auth && window._auth.currentUser;
   if(!u){ alert('Reconnecte-toi à ton Espace Chauffeur.'); return; }
@@ -2957,12 +3109,513 @@ async function envoyerFeuilleChauffeur(m, elements){
     await archiverAlbaran(pages.slice(0, PAGES_SCAN_MAX), { db: window._db, missionId: m.id, trajet: m.trajet, chauffeurEmail: String(u.email || '').toLowerCase(),
       chauffeurNom: (typeof chauffeurCourant !== 'undefined' && chauffeurCourant && chauffeurCourant.nom) || '', ajoutePar: 'chauffeur' });
     dire(`✓ ${pages.length} page(s) envoyée(s) au bureau.`);
+    if(!document.querySelector('[data-ch-panneau="documentos"]').classList.contains('hidden')) chargerDocumentsChauffeur();
   } catch (err) {
     console.error('Scan chauffeur :', err);
     dire('');
     alert(`La feuille n'a pas pu être envoyée : ${/permission|insufficient/i.test(String(err.code || err.message)) ? 'accès refusé (règles Firestore à publier par le bureau)' : (err.message || err)}. Réessaie.`);
   }
 }
+
+/* ================================================================
+   ESPACE CHAUFFEUR — application « voyages » avec compteur km
+   Parcours d'un voyage :
+     1. Arrivée au lieu de chargement → le chauffeur saisit le km du
+        compteur : le compteur du voyage démarre.
+     2. Chargement terminé → il valide, il part.
+     3. Arrivée au lieu de déchargement → le km d'arrivée est proposé
+        automatiquement (km de départ + distance mesurée par le GPS du
+        téléphone), il vérifie, valide : les km parcourus sont calculés.
+     4. Déchargement terminé → le voyage est clôturé.
+   Tout est enregistré dans la fiche du voyage (collection "missions").
+   ================================================================ */
+const PHASES_VIAJE = {
+  pendiente: { label: 'En attente', etape: 0 },
+  carga: { label: 'Au chargement', etape: 1 },
+  ruta: { label: 'En route', etape: 2 },
+  descarga: { label: 'À clôturer', etape: 3 },
+  cerrado: { label: 'Clôturé', etape: 4 },
+  annule: { label: 'Annulé', etape: 0 }
+};
+const TITRES_PANNEAUX_CH = { inicio: '', viajes: 'Voyages', viaje: '', deca: 'Mes DeCA', documentos: 'Documents', localisations: 'Localisations', km: 'Kilomètres', repostaje: 'Carburant', incident: 'Incidents', messages: 'Messages', profil: 'Configuration' };
+let chMissions = [];
+let chFiltreViajes = 'tous';
+let chViajeOuvert = null;
+let chSaisieKm = null; // formulaire km ouvert : 'carga' | 'descarga'
+const aDesKm = (v) => v !== undefined && v !== null && v !== '';
+
+function phaseViaje(m){
+  if(m.statutVoyage === 'annule') return 'annule';
+  if(m.cerrado || Number(m.etapeIndex) >= 4) return 'cerrado';
+  if(aDesKm(m.kmDescarga)) return 'descarga';
+  if(m.cargaTerminadaA) return 'ruta';
+  if(aDesKm(m.kmCarga)) return 'carga';
+  return 'pendiente';
+}
+function viajeEnRetard(m){
+  const fin = m.dateArrivee || m.dateDepart;
+  return phaseViaje(m) === 'pendiente' && fin && fin < aujourdHuiISO();
+}
+function categorieViaje(m){
+  const p = phaseViaje(m);
+  if(p === 'annule') return 'annule';
+  if(p === 'cerrado') return 'cerrados';
+  if(p === 'carga' || p === 'ruta') return 'en_curso';
+  if(p === 'descarga' || viajeEnRetard(m)) return 'sin_cerrar';
+  return 'proximos';
+}
+const dateCourteCh = (iso) => { const m = String(iso || '').match(/^\d{2}(\d{2})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : '—'; };
+const heureDe = (iso) => iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+const jourHeureDe = (iso) => iso ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+function dureeDepuis(iso){
+  if(!iso) return '';
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+}
+function kmGpsDe(m){
+  const local = gpsLocal(m.id);
+  return Math.max(Number(m.kmGps) || 0, local ? local.total : 0);
+}
+
+// ---------- Écoute des voyages du chauffeur ----------
+function ecouterMesMissions(emailsChauffeur){
+  if(arreterEcouteMissions) arreterEcouteMissions();
+  const { collection, query, where, onSnapshot } = window._firestore;
+  const q = query(collection(window._db, 'missions'), where('chauffeurEmail', 'in', emailsChauffeur));
+  arreterEcouteMissions = onSnapshot(q, (snapshot) => {
+    chMissions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    afficherViajesChauffeur();
+    afficherInicioChauffeur();
+    if(chViajeOuvert) afficherDetailViaje();
+    reprendreGpsSiBesoin();
+  }, (err) => {
+    console.error("Erreur d'écoute des missions :", err);
+    chauffeurMissionsEmpty.classList.remove('hidden');
+    chauffeurMissionsEmpty.textContent = "Impossible de charger tes voyages (vérifie la connexion).";
+  });
+}
+
+function carteViaje(m){
+  const e = echapperHtml;
+  const p = phaseViaje(m);
+  const retard = viajeEnRetard(m);
+  const cls = retard ? 'retard' : p;
+  const label = retard ? 'Non clôturé' : PHASES_VIAJE[p].label;
+  const km = aDesKm(m.kmRecorridos) ? `<p class="text-xs font-semibold text-teal mt-2">📏 ${nombreFr(m.kmRecorridos)} km parcourus</p>`
+    : (p === 'carga' || p === 'ruta') ? `<p class="text-xs font-semibold text-amberdark mt-2">⏱ ${dureeDepuis(m.llegadaCargaA)} · 📡 ${nombreFr(kmGpsDe(m), 1)} km GPS</p>` : '';
+  return `<button type="button" class="ch-carte ${cls}" data-ch-action="ouvrir" data-id="${e(m.id)}">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <p class="font-semibold text-navy dark:text-white text-[1.05rem] truncate"><span class="ch-point" style="background:#3B82F6"></span>${e(m.villeDepart || '?')}</p>
+        <p class="ml-1 h-3 border-l-2 border-slate-200 dark:border-white/15"></p>
+        <p class="font-semibold text-navy dark:text-white text-[1.05rem] truncate"><span class="ch-point" style="background:#94A3B8"></span>${e(m.villeArrivee || '?')}</p>
+      </div>
+      <span class="ch-badge ${cls}">${label}</span>
+    </div>
+    <div class="flex flex-wrap gap-x-5 gap-y-1 mt-3 pt-2 border-t border-slate-100 dark:border-white/10 text-sm text-slate-500 dark:text-cream/60">
+      <span>📅 Départ ${dateCourteCh(m.dateDepart)}</span><span>📅 Arrivée ${dateCourteCh(m.dateArrivee)}</span>
+      ${m.clientNom ? `<span>👤 ${e(m.clientNom)}</span>` : ''}
+    </div>${km}
+  </button>`;
+}
+
+function afficherViajesChauffeur(){
+  const q = sansAccentsCh(document.getElementById('chViajesRecherche').value);
+  const compte = (c) => chMissions.filter(m => categorieViaje(m) === c).length;
+  const filtres = [['tous', 'Tous'], ['proximos', `Prochains · ${compte('proximos')}`], ['en_curso', `En cours · ${compte('en_curso')}`], ['sin_cerrar', `Non clôturés · ${compte('sin_cerrar')}`], ['cerrados', `Clôturés · ${compte('cerrados')}`]];
+  document.getElementById('chViajesFiltres').innerHTML = filtres.map(([k, l]) => `<button type="button" data-ch-filtre="${k}" class="${k === chFiltreViajes ? 'actif' : ''} ${k === 'sin_cerrar' && compte('sin_cerrar') ? 'alerte' : ''}">${l}</button>`).join('');
+  const correspond = (m) => !q || sansAccentsCh([m.villeDepart, m.villeArrivee, m.clientNom, m.vehicule, m.id, m.albaranNumero, m.decaNumero].join(' ')).includes(q);
+  const liste = chMissions.filter(correspond).filter(m => chFiltreViajes === 'tous' || categorieViaje(m) === chFiltreViajes);
+  const ordre = { en_curso: 0, sin_cerrar: 1, proximos: 2, cerrados: 3, annule: 4 };
+  const titres = { en_curso: 'En cours', sin_cerrar: 'Non clôturés', proximos: 'Prochains', cerrados: 'Clôturés', annule: 'Annulés' };
+  const groupes = {};
+  liste.forEach(m => { (groupes[categorieViaje(m)] = groupes[categorieViaje(m)] || []).push(m); });
+  Object.entries(groupes).forEach(([c, l]) => l.sort((a, b) => c === 'proximos' ? String(a.dateDepart || '9').localeCompare(String(b.dateDepart || '9')) : String(b.dateDepart || '').localeCompare(String(a.dateDepart || ''))));
+  chauffeurMissionsList.innerHTML = Object.keys(groupes).sort((a, b) => ordre[a] - ordre[b]).map(c =>
+    `<p class="ch-groupe ${c === 'sin_cerrar' ? 'alerte' : ''}">${titres[c]} · ${groupes[c].length}</p>` + groupes[c].map(carteViaje).join('')).join('');
+  chauffeurMissionsEmpty.classList.toggle('hidden', liste.length > 0);
+  chauffeurMissionsEmpty.textContent = chMissions.length ? 'Aucun voyage ne correspond.' : "Aucun voyage ne t'est assigné pour le moment.";
+}
+function sansAccentsCh(t){ return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+document.getElementById('chViajesRecherche').addEventListener('input', afficherViajesChauffeur);
+document.getElementById('chViajesFiltres').addEventListener('click', (e) => { const b = e.target.closest('[data-ch-filtre]'); if(b){ chFiltreViajes = b.dataset.chFiltre; afficherViajesChauffeur(); } });
+
+// ---------- Accueil ----------
+function afficherInicioChauffeur(){
+  const e = echapperHtml;
+  document.getElementById('chDateJour').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const actif = chMissions.find(m => ['carga', 'ruta'].includes(phaseViaje(m))) || chMissions.find(m => phaseViaje(m) === 'descarga');
+  const zone = document.getElementById('chInicioViaje');
+  if(actif){
+    const p = phaseViaje(actif);
+    const action = { carga: 'Chargement terminé ?', ruta: 'Arrivé au déchargement ?', descarga: 'Clôturer le voyage' }[p];
+    zone.innerHTML = `<div class="ch-compteur">
+      <p class="text-xs uppercase tracking-wider text-cream/60 mb-1">${PHASES_VIAJE[p].label}</p>
+      <p class="font-bold text-lg">${e(actif.villeDepart || '?')} → ${e(actif.villeArrivee || '?')}</p>
+      ${p === 'descarga'
+        ? `<p class="gros mt-2">${nombreFr(actif.kmRecorridos)} km</p><p class="text-xs text-cream/60">parcourus (${nombreFr(actif.kmCarga)} → ${nombreFr(actif.kmDescarga)})</p>`
+        : `<p class="gros mt-2" data-ch-chrono="${e(actif.id)}">${dureeDepuis(actif.llegadaCargaA)}</p><p class="text-xs text-cream/60">depuis ${heureDe(actif.llegadaCargaA)} · départ ${nombreFr(actif.kmCarga)} km · <span data-ch-gps-km="${e(actif.id)}">${nombreFr(kmGpsDe(actif), 1)}</span> km GPS</p>`}
+      <button type="button" data-ch-action="ouvrir" data-id="${e(actif.id)}" class="ch-bouton-action mt-3">${action}</button>
+    </div>`;
+  } else zone.innerHTML = `<div class="rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/10 p-4 text-center text-sm text-slate-500 dark:text-cream/60">Aucun voyage en cours. Au lieu de chargement, ouvre le voyage et saisis le kilométrage : le compteur démarre.</div>`;
+  const mois = aujourdHuiISO().slice(0, 7);
+  const duMois = chMissions.filter(m => String(m.llegadaDescargaA || m.dateDepart || '').slice(0, 7) === mois);
+  const kmMois = duMois.reduce((t, m) => t + (Number(m.kmRecorridos) || 0), 0);
+  const aCloturer = chMissions.filter(m => categorieViaje(m) === 'sin_cerrar').length;
+  document.getElementById('chInicioStats').innerHTML = [
+    [duMois.length, 'voyages ce mois'], [nombreFr(kmMois), 'km ce mois'], [aCloturer, 'à clôturer']
+  ].map(([v, l], i) => `<div class="ch-stat ${i === 2 && aCloturer ? '!bg-red-50' : ''}"><b class="${i === 2 && aCloturer ? '!text-red-600' : ''}">${v}</b><small>${l}</small></div>`).join('');
+  const prochain = chMissions.filter(m => categorieViaje(m) === 'proximos').sort((a, b) => String(a.dateDepart || '9').localeCompare(String(b.dateDepart || '9')))[0];
+  document.getElementById('chInicioProchain').innerHTML = prochain ? `<p class="ch-groupe">Prochain voyage</p>${carteViaje(prochain)}` : '';
+}
+
+// ---------- Détail d'un voyage ----------
+function ouvrirViaje(id){ chViajeOuvert = id; chSaisieKm = null; activerOngletChauffeur('viaje'); afficherDetailViaje(); }
+function dernierKmConnu(m){
+  const camion = String(m.vehicule || chauffeurCourant.matricula || '').toUpperCase();
+  const valeurs = [];
+  chMissions.filter(x => x.id !== m.id && (!camion || String(x.vehicule || '').toUpperCase() === camion)).forEach(x => { if(aDesKm(x.kmDescarga)) valeurs.push(Number(x.kmDescarga)); });
+  (typeof chJournees !== 'undefined' ? chJournees : []).forEach(j => { if(aDesKm(j.kmFin) && (!camion || String(j.matricula || '').toUpperCase() === camion)) valeurs.push(Number(j.kmFin)); });
+  return valeurs.length ? Math.max(...valeurs) : null;
+}
+function afficherDetailViaje(){
+  const e = echapperHtml;
+  const m = chMissions.find(x => x.id === chViajeOuvert);
+  const zone = document.getElementById('chViajeDetalle');
+  if(!m){ zone.innerHTML = '<p class="text-sm text-slate-400 text-center py-10">Ce voyage n\'existe plus.</p>'; return; }
+  const p = phaseViaje(m), n = PHASES_VIAJE[p].etape;
+  const etape = (i, titre, detail) => `<div class="ch-etape ${n > i || p === 'cerrado' ? 'faite' : n === i && p !== 'annule' ? 'encours' : ''}"><i>${n > i || p === 'cerrado' ? '✓' : i + 1}</i><div><p class="font-semibold text-navy dark:text-white text-sm">${titre}</p>${detail ? `<p class="text-xs text-slate-500 dark:text-cream/60">${detail}</p>` : ''}</div></div>`;
+  const deca = (typeof decaChauffeurCache !== 'undefined' ? decaChauffeurCache : []).find(d => d.id === m.decaId || d.missionId === m.id);
+  let action = '';
+  if(p === 'annule') action = '<p class="text-sm text-slate-500 text-center">Voyage annulé par le bureau.</p>';
+  else if(chSaisieKm === 'carga' || (p === 'pendiente' && chSaisieKm !== 'non')){
+    const ref = dernierKmConnu(m);
+    action = p === 'pendiente' && chSaisieKm !== 'carga'
+      ? `<button type="button" data-ch-action="saisir-carga" class="ch-bouton-action">📍 Je suis arrivé au lieu de chargement</button>`
+      : `<form data-ch-form="carga" class="space-y-2">
+          <label class="block text-sm font-semibold text-navy dark:text-white text-center">Kilométrage du compteur à l'arrivée au chargement</label>
+          <input id="chKmSaisie" type="number" inputmode="numeric" min="0" step="1" class="ch-km-champ" placeholder="${ref ? nombreFr(ref).replace(/\s/g, '') : 'Ex : 452000'}" value="${aDesKm(m.kmCarga) ? e(m.kmCarga) : ''}">
+          ${ref ? `<p class="text-xs text-slate-500 dark:text-cream/60 text-center">Dernier km connu pour ce camion : ${nombreFr(ref)} km</p>` : ''}
+          <button type="submit" class="ch-bouton-action">▶ Valider et démarrer le compteur</button>
+          <button type="button" data-ch-action="annuler-saisie" class="w-full text-sm text-slate-500 py-2">Annuler</button>
+        </form>`;
+  } else if(p === 'carga'){
+    action = `<button type="button" data-ch-action="carga-ok" class="ch-bouton-action">✅ Chargement terminé — je pars</button>`;
+  } else if(p === 'ruta' || chSaisieKm === 'descarga'){
+    if(chSaisieKm !== 'descarga') action = `<button type="button" data-ch-action="saisir-descarga" class="ch-bouton-action">🏁 Je suis arrivé au lieu de déchargement</button>`;
+    else {
+      const gps = kmGpsDe(m);
+      const propose = aDesKm(m.kmDescarga) ? Number(m.kmDescarga) : (gps >= 0.5 ? Math.round(Number(m.kmCarga) + gps) : '');
+      action = `<form data-ch-form="descarga" class="space-y-2">
+          <label class="block text-sm font-semibold text-navy dark:text-white text-center">Kilométrage à l'arrivée au déchargement</label>
+          <input id="chKmSaisie" type="number" inputmode="numeric" min="0" step="1" class="ch-km-champ" value="${propose}" placeholder="${nombreFr(m.kmCarga).replace(/\s/g, '')}">
+          <p class="text-xs text-center ${propose !== '' && !aDesKm(m.kmDescarga) ? 'text-amberdark font-semibold' : 'text-slate-500 dark:text-cream/60'}">${propose !== '' && !aDesKm(m.kmDescarga) ? `Rempli automatiquement : ${nombreFr(m.kmCarga)} + ${nombreFr(gps, 1)} km mesurés par le GPS. Vérifie avec ton compteur.` : 'Écris le kilométrage affiché par ton compteur.'}</p>
+          <p id="chKmCalcul" class="text-center font-bold text-teal text-lg"></p>
+          <button type="submit" class="ch-bouton-action vert">⏹ Valider l'arrivée et arrêter le compteur</button>
+          <button type="button" data-ch-action="annuler-saisie" class="w-full text-sm text-slate-500 py-2">Annuler</button>
+        </form>`;
+    }
+  } else if(p === 'descarga'){
+    action = `<div class="text-center mb-3"><p class="text-3xl font-extrabold font-mono-num text-teal">${nombreFr(m.kmRecorridos)} km</p><p class="text-xs text-slate-500 dark:text-cream/60">parcourus · ${nombreFr(m.kmCarga)} → ${nombreFr(m.kmDescarga)} km</p></div>
+      <button type="button" data-ch-action="cerrar" class="ch-bouton-action bleu">🔒 Déchargement terminé — clôturer le voyage</button>
+      <button type="button" data-ch-action="saisir-descarga" class="w-full text-sm text-slate-500 py-2">Corriger le km d'arrivée</button>`;
+  } else if(p === 'cerrado'){
+    action = `<div class="rounded-xl bg-teal/10 p-4 text-center"><p class="text-3xl font-extrabold font-mono-num text-teal">${aDesKm(m.kmRecorridos) ? nombreFr(m.kmRecorridos) + ' km' : '✓'}</p><p class="text-sm text-navy dark:text-cream">Voyage clôturé${m.cerradoA ? ' le ' + jourHeureDe(m.cerradoA) : ''}</p></div>`;
+  }
+  const compteur = (p === 'carga' || p === 'ruta') && chSaisieKm !== 'descarga' ? `<div class="ch-compteur mb-4">
+      <p class="text-xs uppercase tracking-wider text-cream/60">Compteur du voyage</p>
+      <p class="gros" data-ch-chrono="${e(m.id)}">${dureeDepuis(m.llegadaCargaA)}</p>
+      <p class="text-sm text-cream/80">Départ ${nombreFr(m.kmCarga)} km · <b class="text-amber"><span data-ch-gps-km="${e(m.id)}">${nombreFr(kmGpsDe(m), 1)}</span> km</b> mesurés par GPS</p>
+      <p class="text-xs text-cream/50 mt-1" data-ch-gps-etat>${texteEtatGps()}</p>
+      <button type="button" data-ch-action="ecran" class="mt-2 text-xs font-semibold underline text-cream/80">${verrouEcran ? '🔆 Écran gardé allumé' : '🔅 Garder l\'écran allumé pendant le trajet'}</button>
+    </div>` : '';
+  zone.innerHTML = `
+    <button type="button" data-ch-onglet-retour class="text-sm font-semibold text-amberdark mb-3">← Voyages</button>
+    <div class="ch-carte ${p} !shadow-none mb-4">
+      <div class="flex items-start justify-between gap-2">
+        <div><p class="text-lg font-bold text-navy dark:text-white">${e(m.villeDepart || '?')}</p><p class="text-amber font-bold">↓</p><p class="text-lg font-bold text-navy dark:text-white">${e(m.villeArrivee || '?')}</p></div>
+        <span class="ch-badge ${p}">${PHASES_VIAJE[p].label}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-3 text-sm text-slate-600 dark:text-cream/70">
+        <span>📅 Départ ${dateCourteCh(m.dateDepart)}</span><span>📅 Arrivée ${dateCourteCh(m.dateArrivee)}</span>
+        ${m.clientNom ? `<span class="col-span-2">👤 ${e(m.clientNom)}</span>` : ''}
+        ${m.vehicule ? `<span>🚛 ${e(m.vehicule)}</span>` : ''}${m.poidsKg ? `<span>⚖️ ${nombreFr(m.poidsKg)} kg</span>` : ''}
+        ${m.notes ? `<span class="col-span-2 text-xs">📝 ${e(m.notes)}</span>` : ''}
+      </div>
+    </div>
+    ${compteur}
+    <div class="mb-4">${action}</div>
+    <div class="ch-etapes rounded-2xl bg-white dark:bg-navylight p-4 mb-4">
+      ${etape(0, 'Arrivée au chargement', aDesKm(m.kmCarga) ? `${nombreFr(m.kmCarga)} km · ${jourHeureDe(m.llegadaCargaA)}` : '')}
+      ${etape(1, 'Chargement terminé', m.cargaTerminadaA ? jourHeureDe(m.cargaTerminadaA) : '')}
+      ${etape(2, 'Arrivée au déchargement', aDesKm(m.kmDescarga) ? `${nombreFr(m.kmDescarga)} km · ${jourHeureDe(m.llegadaDescargaA)} · <b class="text-teal">${nombreFr(m.kmRecorridos)} km parcourus</b>` : '')}
+      ${etape(3, 'Voyage clôturé', m.cerradoA ? jourHeureDe(m.cerradoA) : '')}
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" data-ch-action="scan" class="ch-raccourci !flex-row !justify-center !py-3"><span class="!text-lg">📷</span>Scanner la feuille</button>
+      ${deca ? `<button type="button" data-ch-action="deca" data-deca="${e(deca.id)}" class="ch-raccourci !flex-row !justify-center !py-3"><span class="!text-lg">▦</span>DeCA ${e(deca.numero || '')}</button>` : `<button type="button" data-ch-onglet="incident" class="ch-raccourci !flex-row !justify-center !py-3"><span class="!text-lg">⚠️</span>Incident</button>`}
+    </div>
+    <p class="mission-scan-etat text-xs text-teal font-medium mt-2 hidden" data-mission-etat="${e(m.id)}"></p>`;
+  const champ = document.getElementById('chKmSaisie');
+  if(champ){
+    const calc = () => { const z = document.getElementById('chKmCalcul'); if(z){ const v = Number(champ.value); z.textContent = champ.value && v >= Number(m.kmCarga) ? `= ${nombreFr(v - Number(m.kmCarga))} km parcourus` : ''; } };
+    champ.addEventListener('input', calc); calc();
+    setTimeout(() => champ.focus(), 50);
+  }
+}
+
+async function majViaje(id, donnees){
+  const { doc, updateDoc, serverTimestamp } = window._firestore;
+  await avecReessais(() => updateDoc(doc(window._db, 'missions', id), { ...donnees, derniereMiseAJour: serverTimestamp() }));
+  const m = chMissions.find(x => x.id === id); if(m) Object.assign(m, donnees);
+}
+document.getElementById('chContenu').addEventListener('submit', async (ev) => {
+  const form = ev.target.closest('[data-ch-form]');
+  if(!form) return;
+  ev.preventDefault();
+  const m = chMissions.find(x => x.id === chViajeOuvert);
+  const bouton = form.querySelector('button[type="submit"]');
+  const valeur = form.querySelector('#chKmSaisie').value;
+  const km = Math.round(Number(valeur));
+  if(!valeur || isNaN(km) || km <= 0){ alert('Écris le kilométrage du compteur (un nombre).'); return; }
+  const maintenant = new Date().toISOString();
+  try {
+    if(form.dataset.chForm === 'carga'){
+      const ref = dernierKmConnu(m);
+      if(ref !== null && km < ref && !confirm(`${nombreFr(km)} km est inférieur au dernier km connu pour ce camion (${nombreFr(ref)} km).\nC'est bien le bon kilométrage ?`)) return;
+      if(ref !== null && km - ref > 3000 && !confirm(`${nombreFr(km - ref)} km de plus que le dernier km connu (${nombreFr(ref)}).\nC'est bien le bon kilométrage ?`)) return;
+      bouton.disabled = true;
+      await majViaje(m.id, { kmCarga: km, llegadaCargaA: maintenant, etapeIndex: 1, statutVoyage: 'en_cours' });
+      demarrerGps(m, true);
+    } else {
+      const parcourus = km - Number(m.kmCarga);
+      if(parcourus < 0){ alert(`Le km d'arrivée (${nombreFr(km)}) est plus petit que le km de départ (${nombreFr(m.kmCarga)}). Vérifie ton compteur.`); return; }
+      if(parcourus > 2500 && !confirm(`${nombreFr(parcourus)} km parcourus pour ce voyage : c'est bien ça ?`)) return;
+      bouton.disabled = true;
+      const gps = kmGpsDe(m);
+      await majViaje(m.id, { kmDescarga: km, kmRecorridos: parcourus, llegadaDescargaA: m.llegadaDescargaA && aDesKm(m.kmDescarga) ? m.llegadaDescargaA : maintenant, kmGps: Math.round(gps * 10) / 10, etapeIndex: 3 });
+      if(suiviGps.id === m.id) arreterGps();
+    }
+    chSaisieKm = null;
+    afficherDetailViaje(); afficherViajesChauffeur(); afficherInicioChauffeur();
+  } catch (err) {
+    console.error('Km voyage :', err);
+    alert("Non enregistré (connexion ?). Ta saisie n'est pas perdue : réessaie.");
+    if(bouton) bouton.disabled = false;
+  }
+});
+document.getElementById('chContenu').addEventListener('click', async (ev) => {
+  const ong = ev.target.closest('#chViajeDetalle [data-ch-onglet]');
+  if(ong){ activerOngletChauffeur(ong.dataset.chOnglet); return; }
+  const retour = ev.target.closest('[data-ch-onglet-retour]');
+  if(retour){ chViajeOuvert = null; activerOngletChauffeur('viajes'); return; }
+  const b = ev.target.closest('[data-ch-action]');
+  if(!b) return;
+  const a = b.dataset.chAction;
+  const m = chMissions.find(x => x.id === (b.dataset.id || chViajeOuvert));
+  if(a === 'ouvrir') return ouvrirViaje(b.dataset.id);
+  if(a === 'saisir-carga'){ chSaisieKm = 'carga'; return afficherDetailViaje(); }
+  if(a === 'saisir-descarga'){ chSaisieKm = 'descarga'; return afficherDetailViaje(); }
+  if(a === 'annuler-saisie'){ chSaisieKm = null; return afficherDetailViaje(); }
+  if(a === 'ecran'){ await basculerVerrouEcran(); return afficherDetailViaje(); }
+  if(a === 'position-maintenant') return envoyerPositionMaintenant(b);
+  if(a === 'scan-libre') return scannerFeuilleChauffeur({ id: '', trajet: '' }, '__libre__');
+  if(a === 'scan' && m) return scannerFeuilleChauffeur({ id: m.id, trajet: `${m.villeDepart || '?'} → ${m.villeArrivee || '?'}` }, m.id);
+  if(a === 'deca'){ const d = decaChauffeurCache.find(x => x.id === b.dataset.deca); if(d) afficherCarteDeca(d); return; }
+  if(a === 'voir-doc') return voirDocumentChauffeur(b.dataset.id);
+  if(!m) return;
+  b.disabled = true;
+  try {
+    if(a === 'carga-ok') await majViaje(m.id, { cargaTerminadaA: new Date().toISOString(), etapeIndex: 2 });
+    if(a === 'cerrar'){
+      if(!confirm(`Clôturer le voyage ${m.villeDepart} → ${m.villeArrivee} ?\n${nombreFr(m.kmRecorridos)} km parcourus.`)){ b.disabled = false; return; }
+      await majViaje(m.id, { cerrado: true, cerradoA: new Date().toISOString(), etapeIndex: 4, statutVoyage: 'termine' });
+      try { localStorage.removeItem('boua-gps-' + m.id); } catch (e) {}
+    }
+    afficherDetailViaje(); afficherViajesChauffeur(); afficherInicioChauffeur();
+  } catch (err) { alert('Non enregistré (connexion ?). Réessaie.'); b.disabled = false; }
+});
+function scannerFeuilleChauffeur(mission, cleEtat){
+  missionScanChauffeur = { id: mission.id, trajet: mission.trajet, cleEtat };
+  const repli = () => { chScanInput.value = ''; chScanInput.click(); };
+  if(!cameraDirectPossible()) return repli();
+  ouvrirScannerDirect({ titre: mission.trajet ? `Feuille du voyage ${mission.trajet}` : 'Scanner une feuille' }).then(prises => {
+    if(prises === null) return repli();
+    if(prises.length) envoyerFeuilleChauffeur(missionScanChauffeur, prises.map(c => ({ canvas: c })));
+  });
+}
+
+// ---------- GPS : distance parcourue pendant le voyage ----------
+const suiviGps = { id: null, watch: null, total: 0, dernier: null, envoi: 0, erreur: '' };
+let verrouEcran = null;
+function gpsLocal(id){ try { return JSON.parse(localStorage.getItem('boua-gps-' + id) || 'null'); } catch (e) { return null; } }
+function distanceM(a, b){
+  const R = 6371000, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function texteEtatGps(){
+  if(!navigator.geolocation) return "GPS indisponible sur cet appareil : le km d'arrivée sera à écrire.";
+  if(suiviGps.erreur) return `GPS : ${suiviGps.erreur}`;
+  if(suiviGps.watch !== null) return '📡 GPS actif — garde l\'application ouverte pendant le trajet.';
+  return 'GPS en attente…';
+}
+function majAffichageGps(){
+  document.querySelectorAll('[data-ch-gps-km]').forEach(el => { el.textContent = nombreFr(suiviGps.id === el.dataset.chGpsKm ? suiviGps.total : (gpsLocal(el.dataset.chGpsKm) || { total: 0 }).total, 1); });
+  document.querySelectorAll('[data-ch-gps-etat]').forEach(el => { el.textContent = texteEtatGps(); });
+  const z = document.getElementById('chGpsEtat');
+  if(z){
+    const m = chMissions.find(x => x.id === suiviGps.id);
+    z.innerHTML = m ? `<b>📡 Suivi GPS actif</b><br>${echapperHtml(m.villeDepart)} → ${echapperHtml(m.villeArrivee)} · ${nombreFr(suiviGps.total, 1)} km mesurés${suiviGps.dernier ? ` · dernière position ${heureDe(new Date(suiviGps.dernier.t).toISOString())}` : ''}`
+      : `<b>GPS au repos.</b><br><span class="text-slate-500 dark:text-cream/60">Il démarre tout seul dès que tu saisis le km au lieu de chargement, et s'arrête à l'arrivée au déchargement.</span>${suiviGps.erreur ? `<br><span class="text-red-500">${echapperHtml(suiviGps.erreur)}</span>` : ''}`;
+  }
+}
+function demarrerGps(m){
+  if(!navigator.geolocation){ suiviGps.erreur = 'indisponible sur cet appareil'; return; }
+  if(suiviGps.id === m.id && suiviGps.watch !== null) return;
+  arreterGps();
+  const local = gpsLocal(m.id) || {};
+  Object.assign(suiviGps, { id: m.id, total: Math.max(Number(local.total) || 0, Number(m.kmGps) || 0), dernier: local.dernier || null, envoi: 0, erreur: '' });
+  suiviGps.watch = navigator.geolocation.watchPosition(positionRecue, (err) => {
+    suiviGps.erreur = err.code === 1 ? "accès à la position refusé : autorise la localisation pour BOUA Trans dans ton téléphone" : 'signal faible, nouvel essai…';
+    majAffichageGps();
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  majAffichageGps();
+}
+function arreterGps(){
+  if(suiviGps.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(suiviGps.watch);
+  if(suiviGps.id) envoyerPositionGps(true);
+  suiviGps.watch = null; suiviGps.id = null;
+  if(verrouEcran){ verrouEcran.release().catch(() => {}); verrouEcran = null; }
+  majAffichageGps();
+}
+function positionRecue(pos){
+  const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+  suiviGps.erreur = '';
+  if(accuracy > 80) return majAffichageGps(); // trop imprécis : ignoré
+  const point = { lat, lng, t: pos.timestamp || Date.now(), precision: Math.round(accuracy) };
+  const d = suiviGps.dernier;
+  if(d){
+    const metres = distanceM(d, point), sec = Math.max(1, (point.t - d.t) / 1000);
+    if(metres / sec > 50) return; // saut impossible (> 180 km/h) : position fausse
+    if(metres < 20){ majAffichageGps(); return; } // immobile : on n'ajoute rien
+    suiviGps.total += metres / 1000;
+  }
+  suiviGps.dernier = point;
+  try { localStorage.setItem('boua-gps-' + suiviGps.id, JSON.stringify({ total: suiviGps.total, dernier: point })); } catch (e) {}
+  majAffichageGps();
+  if(Date.now() - suiviGps.envoi > 120000) envoyerPositionGps(false);
+}
+async function envoyerPositionGps(final){
+  const p = suiviGps.dernier, id = suiviGps.id;
+  if(!p || !id || !chauffeurCourant) return;
+  suiviGps.envoi = Date.now();
+  const { doc, updateDoc, collection, addDoc, serverTimestamp } = window._firestore;
+  const position = { lat: Math.round(p.lat * 1e6) / 1e6, lng: Math.round(p.lng * 1e6) / 1e6, date: new Date(p.t).toISOString(), precision: p.precision || null };
+  updateDoc(doc(window._db, 'missions', id), { kmGps: Math.round(suiviGps.total * 10) / 10, positionActuelle: position }).catch(() => {});
+  const m = chMissions.find(x => x.id === id);
+  addDoc(collection(window._db, 'localisations'), { ...baseEnregistrementChauffeur(), ...position, missionId: id, trajet: m ? `${m.villeDepart || '?'} → ${m.villeArrivee || '?'}` : '', kmGps: Math.round(suiviGps.total * 10) / 10, finale: !!final, dateCreation: serverTimestamp() }).catch(() => {});
+}
+function reprendreGpsSiBesoin(){
+  const actif = chMissions.find(m => ['carga', 'ruta'].includes(phaseViaje(m)));
+  if(actif) demarrerGps(actif);
+  else if(suiviGps.id) arreterGps();
+}
+async function basculerVerrouEcran(){
+  if(verrouEcran){ await verrouEcran.release().catch(() => {}); verrouEcran = null; return; }
+  if(!('wakeLock' in navigator)){ alert("Ton téléphone ne permet pas de garder l'écran allumé depuis le site : règle la mise en veille de l'écran sur « jamais » pendant le trajet."); return; }
+  try { verrouEcran = await navigator.wakeLock.request('screen'); verrouEcran.addEventListener('release', () => { verrouEcran = null; }); }
+  catch (err) { alert("Impossible de garder l'écran allumé : " + (err.message || err)); }
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible' && suiviGps.id && !verrouEcran && sessionStorage.getItem('boua-ecran') === '1') basculerVerrouEcran();
+});
+setInterval(() => {
+  document.querySelectorAll('[data-ch-chrono]').forEach(el => { const m = chMissions.find(x => x.id === el.dataset.chChrono); if(m) el.textContent = dureeDepuis(m.llegadaCargaA); });
+}, 30000);
+function envoyerPositionMaintenant(bouton){
+  if(!navigator.geolocation) return alert('GPS indisponible sur cet appareil.');
+  bouton.disabled = true; bouton.textContent = 'Recherche de la position…';
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const { collection, addDoc, serverTimestamp } = window._firestore;
+    const actif = chMissions.find(m => ['carga', 'ruta'].includes(phaseViaje(m)));
+    const position = { lat: Math.round(pos.coords.latitude * 1e6) / 1e6, lng: Math.round(pos.coords.longitude * 1e6) / 1e6, date: new Date().toISOString(), precision: Math.round(pos.coords.accuracy) };
+    try {
+      await addDoc(collection(window._db, 'localisations'), { ...baseEnregistrementChauffeur(), ...position, missionId: actif ? actif.id : '', trajet: actif ? `${actif.villeDepart} → ${actif.villeArrivee}` : '', manuelle: true, dateCreation: serverTimestamp() });
+      if(actif) majViaje(actif.id, { positionActuelle: position }).catch(() => {});
+      bouton.textContent = '✓ Position envoyée au bureau';
+      chargerLocalisationsChauffeur();
+    } catch (err) { bouton.textContent = 'Non envoyée : réessaie'; }
+    setTimeout(() => { bouton.disabled = false; bouton.textContent = '📍 Envoyer ma position maintenant'; }, 3000);
+  }, (err) => { bouton.disabled = false; bouton.textContent = '📍 Envoyer ma position maintenant'; alert(err.code === 1 ? 'Autorise la localisation pour ce site dans ton téléphone.' : 'Position introuvable : réessaie dehors.'); }, { enableHighAccuracy: true, timeout: 20000 });
+}
+
+// ---------- Documents et localisations du chauffeur ----------
+let chDocs = [];
+async function chargerDocumentsChauffeur(){
+  const z = document.getElementById('chDocsListe');
+  if(!chauffeurCourant) return;
+  const { collection, getDocs, query, where } = window._firestore;
+  try {
+    const s = await getDocs(query(collection(window._db, 'albaranes'), where('chauffeurEmail', '==', chauffeurCourant.email)));
+    chDocs = s.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => String(b.dateScan || '').localeCompare(String(a.dateScan || '')));
+    const e = echapperHtml;
+    z.innerHTML = chDocs.length ? chDocs.slice(0, 50).map(a => `<button type="button" data-ch-action="voir-doc" data-id="${e(a.id)}" class="ch-carte !border-l-0 flex items-center gap-3">
+        ${a.miniature ? `<img src="${a.miniature}" alt="" class="w-12 h-14 object-cover object-top rounded border border-slate-200 bg-white">` : '<span class="text-2xl">📄</span>'}
+        <span class="min-w-0"><span class="block font-semibold text-navy dark:text-white truncate">${e(a.trajet || a.cargadorNombre || 'Feuille de voyage')}</span>
+        <span class="block text-xs text-slate-500 dark:text-cream/60">${jourHeureDe(a.dateScan)} · ${a.nbPages || 1} page(s)${a.numero ? ' · nº ' + e(a.numero) : ''}</span></span></button>`).join('')
+      : '<p class="text-sm text-slate-400 text-center py-8">Aucune feuille envoyée pour le moment.</p>';
+  } catch (err) { z.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Documents indisponibles pour le moment.</p>'; }
+}
+async function voirDocumentChauffeur(id){
+  const a = chDocs.find(x => x.id === id); if(!a) return;
+  const { collection, getDocs, query, where } = window._firestore;
+  const fond = document.createElement('div');
+  fond.className = 'fixed inset-0 flex flex-col bg-navy/95'; fond.style.zIndex = '110';
+  fond.innerHTML = `<div class="flex items-center justify-between p-3 text-white"><p class="font-semibold truncate">${echapperHtml(a.trajet || 'Feuille de voyage')}</p><button type="button" class="text-2xl px-2" aria-label="Fermer">✕</button></div><div class="flex-1 overflow-y-auto px-3 pb-6 space-y-3"><p class="text-cream text-center py-10">Chargement…</p></div>`;
+  document.body.appendChild(fond);
+  fond.querySelector('button').addEventListener('click', () => fond.remove());
+  try {
+    const s = await getDocs(query(collection(window._db, 'albaranes_pages'), where('albaranId', '==', id), where('chauffeurEmail', '==', chauffeurCourant.email)));
+    const pages = s.docs.map(x => x.data()).sort((x, y) => x.ordre - y.ordre);
+    fond.lastElementChild.innerHTML = pages.map(p => `<img src="${p.image}" alt="" class="mx-auto w-full max-w-2xl bg-white rounded">`).join('') || '<p class="text-cream text-center py-10">Aucune page.</p>';
+  } catch (err) { fond.lastElementChild.innerHTML = '<p class="text-red-300 text-center py-10">Pages indisponibles.</p>'; }
+}
+async function chargerLocalisationsChauffeur(){
+  majAffichageGps();
+  const z = document.getElementById('chLocListe');
+  if(!chauffeurCourant) return;
+  const { collection, getDocs, query, where } = window._firestore;
+  try {
+    const s = await getDocs(query(collection(window._db, 'localisations'), where('chauffeurEmail', '==', chauffeurCourant.email)));
+    const l = s.docs.map(x => x.data()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 40);
+    const e = echapperHtml;
+    z.innerHTML = l.length ? l.map(p => `<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener" class="ch-carte !border-l-0 flex items-center justify-between gap-2">
+        <span class="min-w-0"><span class="block font-semibold text-navy dark:text-white text-sm">${jourHeureDe(p.date)}${p.manuelle ? ' · envoyée' : ''}</span>
+        <span class="block text-xs text-slate-500 dark:text-cream/60 truncate">${e(p.trajet || 'Hors voyage')}${p.kmGps ? ' · ' + nombreFr(p.kmGps, 1) + ' km' : ''}</span></span>
+        <span class="text-xs font-bold text-teal whitespace-nowrap">Carte ↗</span></a>`).join('')
+      : '<p class="text-sm text-slate-400 text-center py-8">Aucune position enregistrée.</p>';
+  } catch (err) { z.innerHTML = '<p class="text-sm text-slate-400 text-center py-8">Positions indisponibles pour le moment.</p>'; }
+}
+
+// ---------- Menu, navigation, titres ----------
+const chTiroir = document.getElementById('chTiroir');
+function ouvrirTiroirCh(){ chTiroir.classList.add('ouvert'); chTiroir.setAttribute('aria-hidden', 'false'); }
+function fermerTiroirCh(){ chTiroir.classList.remove('ouvert'); chTiroir.setAttribute('aria-hidden', 'true'); }
+document.getElementById('chMenuBtn').addEventListener('click', ouvrirTiroirCh);
+chTiroir.addEventListener('click', (e) => { if(e.target.closest('[data-ch-fermer-tiroir],[data-ch-onglet],#chQuitterEspace,#chauffeurLogoutBtn')) fermerTiroirCh(); });
+document.getElementById('chQuitterEspace').addEventListener('click', fermerModaleChauffeur);
+function apresChangementOngletCh(nom){
+  document.getElementById('chTitrePanneau').textContent = TITRES_PANNEAUX_CH[nom] || '';
+  document.getElementById('chContenu').scrollTop = 0;
+  document.querySelectorAll('.ch-nav-bas [data-ch-onglet]').forEach(b => b.classList.toggle('actif', b.dataset.chOnglet === nom || (nom === 'viaje' && b.dataset.chOnglet === 'viajes')));
+  if(nom === 'documentos') chargerDocumentsChauffeur();
+  if(nom === 'localisations') chargerLocalisationsChauffeur();
+  if(nom === 'inicio') afficherInicioChauffeur();
+  if(nom !== 'viaje') chSaisieKm = null;
+}
+
 
 // Délégation d'événements : un seul écouteur pour tous les boutons de mission,
 // puisque la liste est reconstruite à chaque mise à jour temps réel.
@@ -3484,6 +4137,9 @@ const SCHEMAS_ADMIN = {
     { champ: 'clientNom', label: 'Client', type: 'text' },
     { champ: 'etapeIndex', label: 'Avancement', type: 'select', options: [0, 1, 2, 3, 4], optionLabels: ETAPES_MISSION, defaut: 0 },
     { champ: 'statutVoyage', label: 'Statut', type: 'select', options: ['planifie', 'en_cours', 'termine', 'annule'], optionLabels: ['Planifié', 'En cours', 'Livré', 'Annulé'], defaut: 'planifie' },
+    { champ: 'kmCarga', label: 'Km au chargement', type: 'number' },
+    { champ: 'kmDescarga', label: 'Km au déchargement', type: 'number' },
+    { champ: 'kmRecorridos', label: 'Km parcourus', type: 'number' },
     { champ: 'documentUrl', label: 'Document (CMR…)', type: 'fichier', dossier: 'voyages' }
   ],
 
@@ -7632,7 +8288,7 @@ async function chargerDonneesIA(forcer){
   const elements = [];
   missions.forEach(m => elements.push({ domaine: 'voyage', id: m.id, brut: m, date: m.dateDepart || '', client: m.clientNom || '', origine: m.villeDepart || '', destination: m.villeArrivee || '',
     chauffeur: nomCh(m.chauffeurEmail), chauffeurEmail: m.chauffeurEmail || '', matricula: m.vehicule || '', statut: m.statutVoyage || 'planifie', type: m.typeCommerce || '',
-    montant: Number(m.prixFacture) || 0, poids: Number(m.poidsKg) || 0, numeros: [m.albaranNumero, m.decaNumero], decaId: m.decaId, albaranId: m.albaranId, notes: m.notes || '' }));
+    montant: Number(m.prixFacture) || 0, poids: Number(m.poidsKg) || 0, km: Number(m.kmRecorridos) || 0, numeros: [m.albaranNumero, m.decaNumero], decaId: m.decaId, albaranId: m.albaranId, notes: m.notes || '' }));
   decas.forEach(d => elements.push({ domaine: 'deca', id: d.id, brut: d, date: d.fechaCarga || '', client: d.cargadorNombre || '', nif: d.cargadorNif || '', origine: d.origen || '', destination: d.destino || '',
     chauffeur: d.conductorNombre || nomCh(d.chauffeurEmail), chauffeurEmail: d.chauffeurEmail || '', matricula: d.matricula || '', statut: d.statut || 'actif', poids: Number(d.pesoKg) || 0,
     numeros: [d.numero], marchandise: d.mercancia || '', notes: d.observaciones || '' }));
@@ -7881,7 +8537,7 @@ function phraseFiltres(comp){
 }
 function chiffresIA(domaine, l){
   const c = [{ label: domaine === 'tout' ? 'Résultats' : DOMAINES_IA[domaine].pluriel, valeur: String(l.length) }];
-  if(domaine === 'voyage'){ c.push({ label: 'Facturé HT', valeur: formatEuros.format(somme(l, 'montant')) }); c.push({ label: 'Poids', valeur: formatKg(somme(l, 'poids')) }); c.push({ label: 'Livrés', valeur: String(l.filter(e => e.statut === 'termine').length) }); }
+  if(domaine === 'voyage'){ c.push({ label: 'Facturé HT', valeur: formatEuros.format(somme(l, 'montant')) }); c.push({ label: 'Poids', valeur: formatKg(somme(l, 'poids')) }); c.push({ label: 'Km parcourus', valeur: `${somme(l, 'km').toLocaleString('fr-FR')} km` }); }
   if(domaine === 'deca' || domaine === 'feuille'){ c.push({ label: 'Poids', valeur: formatKg(somme(l, 'poids')) }); c.push({ label: 'Clients', valeur: String(new Set(l.map(e => e.client).filter(Boolean)).size) }); }
   if(domaine === 'km'){ const km = somme(l, 'km'); c.push({ label: 'Kilomètres', valeur: `${km.toLocaleString('fr-FR')} km` }); c.push({ label: 'Moyenne / jour', valeur: l.length ? `${Math.round(km / l.length).toLocaleString('fr-FR')} km` : '—' }); }
   if(domaine === 'gasoil'){ const L = somme(l, 'litres'), eur = somme(l, 'montant'); c.push({ label: 'Litres', valeur: `${Math.round(L).toLocaleString('fr-FR')} L` }); c.push({ label: 'Dépensé', valeur: formatEuros.format(eur) }); c.push({ label: 'Prix moyen', valeur: L ? `${(eur / L).toFixed(3).replace('.', ',')} €/L` : '—' }); }
@@ -8620,12 +9276,16 @@ function afficherProfilEntete(){
   av.textContent = initialesNom(c.nom);
   av.style.background = c.couleur || '#E8A33D';
   document.getElementById('chBonjour').textContent = `Bonjour ${String(c.nom || '').split(' ')[0] || ''} 👋`;
-  document.getElementById('chMatriculaAffiche').textContent = c.matricula ? `· 🚛 ${c.matricula}` : '';
+  document.getElementById('chMatriculaAffiche').textContent = c.matricula ? `🚛 ${c.matricula}` : '';
+  const avT = document.getElementById('chAvatarTiroir');
+  avT.textContent = initialesNom(c.nom); avT.style.background = c.couleur || '#E8A33D';
+  document.getElementById('chNomTiroir').textContent = c.nom || '';
 }
 function activerOngletChauffeur(nom){
   document.querySelectorAll('[data-ch-onglet]').forEach(b => b.classList.toggle('actif', b.dataset.chOnglet === nom));
   document.querySelectorAll('[data-ch-panneau]').forEach(p => p.classList.toggle('hidden', p.dataset.chPanneau !== nom));
   if(nom === 'messages'){ marquerMessagesLusChauffeur(); const l = document.getElementById('chMsgListe'); l.scrollTop = l.scrollHeight; }
+  apresChangementOngletCh(nom);
 }
 document.querySelectorAll('[data-ch-onglet]').forEach(b => b.addEventListener('click', () => activerOngletChauffeur(b.dataset.chOnglet)));
 
@@ -8645,7 +9305,8 @@ function demarrerCarnetChauffeur(fiche){
   document.getElementById('chProPermis').value = fiche.permis || '';
   couleurProfil = fiche.couleur || '#E8A33D';
   marquerCouleur('chProCouleurs', couleurProfil);
-  activerOngletChauffeur('missions');
+  chViajeOuvert = null;
+  activerOngletChauffeur('inicio');
 
   const { collection, query, where, onSnapshot } = window._firestore;
   const ecouter = (nom, rappel) => {
@@ -8811,14 +9472,13 @@ function afficherMessagesChauffeur(){
   liste.innerHTML = chMessages.length ? chMessages.map(m => bulleMessage(m, 'chauffeur')).join('') : '<p class="text-sm text-slate-400 text-center py-6">Aucun message. Écris à BOUA Trans ici.</p>';
   liste.scrollTop = liste.scrollHeight;
   const nonLus = chMessages.filter(m => m.de === 'admin' && !m.lu).length;
-  const badge = document.getElementById('chBadgeMessages');
-  badge.textContent = nonLus; badge.classList.toggle('hidden', !nonLus);
+  document.querySelectorAll('[data-ch-badge]').forEach(badge => { badge.textContent = nonLus; badge.classList.toggle('hidden', !nonLus); });
   if(!document.querySelector('[data-ch-panneau="messages"]').classList.contains('hidden')) marquerMessagesLusChauffeur();
 }
 function marquerMessagesLusChauffeur(){
   const { doc, updateDoc } = window._firestore;
   chMessages.filter(m => m.de === 'admin' && !m.lu).forEach(m => { m.lu = true; updateDoc(doc(window._db, 'messages', m.id), { lu: true }).catch(() => {}); });
-  document.getElementById('chBadgeMessages').classList.add('hidden');
+  document.querySelectorAll('[data-ch-badge]').forEach(b => b.classList.add('hidden'));
 }
 document.getElementById('chMsgForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -9167,7 +9827,7 @@ window.addEventListener('hashchange', ouvrirCarteDecaDepuisAdresse);
 ouvrirCarteDecaDepuisAdresse();
 
 // ---------- Espace Chauffeur : « Mes DeCA » ----------
-document.getElementById('chauffeurMissionsList').insertAdjacentHTML('beforebegin', `
+document.getElementById('chDecaPanneau').insertAdjacentHTML('beforeend', `
   <div id="chauffeurDecaBloc" class="hidden mb-6">
     <h4 class="text-sm font-bold uppercase tracking-wide text-amberdark mb-2">🧾 Mes DeCA (documents de contrôle)</h4>
     <div id="chauffeurDecaListe" class="space-y-2"></div>
@@ -9184,6 +9844,8 @@ function ecouterMesDeca(emails){
       .sort((a, b) => String(b.fechaCarga || '').localeCompare(String(a.fechaCarga || '')));
     const e = echapperHtml;
     document.getElementById('chauffeurDecaBloc').classList.toggle('hidden', !decaChauffeurCache.length);
+    document.getElementById('chDecaVide').classList.toggle('hidden', decaChauffeurCache.length > 0);
+    if(chViajeOuvert) afficherDetailViaje();
     document.getElementById('chauffeurDecaListe').innerHTML = decaChauffeurCache.slice(0, 15).map(d => `
       <div class="flex flex-wrap items-center gap-2 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5">
         <div class="flex-1 min-w-[160px]">
@@ -9729,7 +10391,10 @@ function afficherTableauVoyages(){
       v.vehicule ? `🚛 ${e(v.vehicule)}` : '',
       v.chauffeurEmail ? `🧑‍✈️ ${e(v.chauffeurEmail)}` : '',
       v.poidsKg ? `⚖️ ${Number(v.poidsKg).toLocaleString('fr-FR')} kg` : '',
-      v.prixFacture ? `💶 ${formatEuros.format(Number(v.prixFacture))}` : ''
+      v.prixFacture ? `💶 ${formatEuros.format(Number(v.prixFacture))}` : '',
+      aDesKm(v.kmRecorridos) ? `<b class="text-teal">📏 ${Number(v.kmRecorridos).toLocaleString('fr-FR')} km</b> (${Number(v.kmCarga).toLocaleString('fr-FR')} → ${Number(v.kmDescarga).toLocaleString('fr-FR')})`
+        : aDesKm(v.kmCarga) ? `<b class="text-amberdark">📏 parti à ${Number(v.kmCarga).toLocaleString('fr-FR')} km${v.kmGps ? ` · ~${Number(v.kmGps).toLocaleString('fr-FR')} km GPS` : ''}</b>` : '',
+      v.positionActuelle && v.positionActuelle.lat ? `<a href="https://www.google.com/maps?q=${Number(v.positionActuelle.lat)},${Number(v.positionActuelle.lng)}" target="_blank" rel="noopener" class="underline text-teal">📍 position ${v.positionActuelle.date ? new Date(v.positionActuelle.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}</a>` : ''
     ].filter(Boolean).join('<span class="mx-1.5 opacity-40">·</span>');
     return `
     <div class="carte-pro !p-4 flex flex-wrap items-center gap-3" data-voyage="${e(v.id)}">
