@@ -103,6 +103,17 @@
      sur Vercel, remplace ce bloc par :
        <link rel="stylesheet" href="output.css">
      ============================================================ -->
+<script>
+  // ESPACE CHAUFFEUR = PAGE D'ACCUEIL. Le site public reste accessible
+  // (bouton « Voir le site BOUA Trans », ou adresse …/#site) ; une carte
+  // DeCA (#deca=…) s'ouvre toujours directement.
+  (function(){
+    var h = location.hash, voirSite = false;
+    try { voirSite = sessionStorage.getItem('boua-voir-site') === '1'; } catch (e) {}
+    if(h === '#site'){ voirSite = true; try { sessionStorage.setItem('boua-voir-site', '1'); } catch (e) {} }
+    if(!voirSite && !/^#deca=/.test(h)) document.documentElement.classList.add('ch-accueil');
+  })();
+</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   // ----------------------------------------------------------
@@ -267,6 +278,15 @@
   .fv2-total td{ background: #1F3A5F; }
   .fv2-total .fv2-case{ font-weight: 800; }
   .fv2-pied{ margin-top: 30px; padding-top: 6px; border-top: 2px solid #1F3A5F; font-size: 9.5px; color: #6B7280; }
+  /* ---------- Espace chauffeur = accueil du site ---------- */
+  html.ch-accueil #chauffeurModal{ display: flex !important; padding: 0; }
+  html.ch-accueil body{ overflow: hidden; }
+  html.ch-accueil #chauffeurModalOverlay{ background: #0F1F38; backdrop-filter: none; }
+  html.ch-accueil #chauffeurModalBoite{ width: 100%; max-width: 560px; height: 100%; max-height: none; border-radius: 0; }
+  html.ch-accueil #chauffeurModalClose{ display: none; }
+  .ch-seulement-accueil{ display: none; }
+  html.ch-accueil .ch-seulement-accueil{ display: block; }
+  html.ch-accueil #chauffeurViewLogin, html.ch-accueil #chauffeurViewSignup, html.ch-accueil #chauffeurViewNonReconnu{ max-width: 420px; margin: 0 auto; padding-top: 8px; }
   /* ---------- Espace chauffeur : application plein écran ---------- */
   #chauffeurModal.ch-plein{ padding: 0; }
   #chauffeurModal.ch-plein #chauffeurModalBoite{ width: 100%; max-width: 560px; height: 100%; max-height: none; border-radius: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -738,26 +758,18 @@
     <!-- Onglets de collections -->
     <div class="max-w-6xl mx-auto px-5 pb-3 flex gap-2 flex-wrap">
       <button class="admin-tab" data-collection="publier">📤 Publier</button>
-      <button class="admin-tab" data-collection="nouveauVoyage">🚚 Frets &amp; voyages</button>
+      <button class="admin-tab" data-collection="espaceChauffeur">🧑‍✈️ Espace chauffeur</button>
       <button class="admin-tab" data-collection="scanVoyages">📷 Scanner</button>
       <button class="admin-tab" data-collection="rechercheIA">🤖 Recherche IA</button>
       <button class="admin-tab" data-collection="cmr">📄 CMR</button>
       <button class="admin-tab" data-collection="deca">🧾 DeCA</button>
       <button class="admin-tab" data-collection="factureLd">📝 Facture</button>
       <button class="admin-tab" data-collection="departs">Départs</button>
-      <button class="admin-tab" data-collection="vehicules">Véhicules</button>
-      <button class="admin-tab" data-collection="chauffeurs">Chauffeurs</button>
-      <button class="admin-tab" data-collection="journees">📍 Kilométrage</button>
       <button class="admin-tab" data-collection="repostajes">⛽ Repostajes</button>
-      <button class="admin-tab" data-collection="incidents">⚠️ Incidents</button>
-      <button class="admin-tab" data-collection="messagesChauffeurs">💬 Messages</button>
-      <button class="admin-tab" data-collection="missions">Voyages</button>
       <button class="admin-tab" data-collection="factures">Factures</button>
       <button class="admin-tab" data-collection="documents">Documents</button>
       <button class="admin-tab" data-collection="medias">Médias</button>
       <button class="admin-tab" data-collection="actualites">Actualités</button>
-      <button class="admin-tab" data-collection="infos">Infos</button>
-      <button class="admin-tab" data-collection="textes">Textes du site</button>
     </div>
   </div>
   <div class="bg-navy"><div id="adminSecuBandeau" class="hidden max-w-6xl mx-auto px-5 pt-1 pb-4"></div></div>
@@ -915,146 +927,6 @@
     <input id="adminPublierInput" type="file" multiple class="hidden">
     <p id="adminPublierEtat" class="hidden mt-6 text-sm font-semibold text-navy dark:text-cream"></p>
     <ul id="adminPublierResultats" class="mt-2 max-w-2xl"></ul>
-  </div>
-
-  <!-- ÉCRAN "TEXTES DU SITE" : tous les textes des pages publiques, modifiables -->
-  <div id="adminTextes" class="hidden max-w-4xl mx-auto px-5 py-8">
-    <h2 class="text-2xl font-bold text-navy dark:text-white mb-1.5">Textes du site</h2>
-    <p class="text-sm text-slate-500 dark:text-cream/60 mb-5">Modifie un texte puis clique ailleurs : il est enregistré et change aussitôt sur le site, pour tous les visiteurs. Ce sont les textes de la version française.</p>
-    <!-- Coordonnées : numéros et adresse utilisés par les liens du site -->
-    <div class="bg-white dark:bg-navylight border border-slate-200 dark:border-white/10 rounded-2xl p-5 mb-6">
-      <h3 class="text-sm font-bold uppercase tracking-wide text-amberdark mb-3">Coordonnées</h3>
-      <div class="grid sm:grid-cols-3 gap-4">
-        <label class="block text-xs font-semibold text-slate-500 dark:text-cream/60">Téléphone affiché
-          <input type="tel" data-coordonnee-champ="telephone" class="admin-coordonnee mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/15 bg-cream dark:bg-navy text-sm text-navy dark:text-cream focus:outline-none focus:border-amber">
-        </label>
-        <label class="block text-xs font-semibold text-slate-500 dark:text-cream/60">Numéro WhatsApp
-          <input type="tel" data-coordonnee-champ="whatsapp" class="admin-coordonnee mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/15 bg-cream dark:bg-navy text-sm text-navy dark:text-cream focus:outline-none focus:border-amber">
-        </label>
-        <label class="block text-xs font-semibold text-slate-500 dark:text-cream/60">Email de contact
-          <input type="email" data-coordonnee-champ="email" class="admin-coordonnee mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-white/15 bg-cream dark:bg-navy text-sm text-navy dark:text-cream focus:outline-none focus:border-amber">
-        </label>
-      </div>
-      <p id="adminCoordonneesEtat" class="text-xs text-slate-500 dark:text-cream/50 mt-3">Ces coordonnées servent au numéro affiché, au bouton WhatsApp et aux demandes envoyées par email. Écris les numéros avec l'indicatif du pays (+34…).</p>
-    </div>
-
-    <input id="adminTextesRecherche" type="search" placeholder="Chercher un texte…"
-      class="w-full px-3.5 py-3 mb-6 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-navylight text-slate-700 dark:text-cream focus:outline-none focus:border-amber">
-    <div id="adminTextesListe"></div>
-  </div>
-
-
-  <!-- ÉCRAN "FRETS & VOYAGES" : saisie d'un nouveau fret + tableau de bord en temps réel.
-       Les voyages sont enregistrés dans la collection "missions" (les mêmes que
-       l'onglet Voyages, la Rentabilité et l'Espace Chauffeur). -->
-  <div id="adminVoyagesFret" class="hidden max-w-6xl mx-auto px-5 py-8">
-    <div class="flex items-end justify-between flex-wrap gap-3 mb-6">
-      <div>
-        <h2 class="text-2xl font-bold text-navy dark:text-white mb-1">Frets &amp; voyages</h2>
-        <p class="text-sm text-slate-500 dark:text-cream/60">Enregistre un nouveau fret en quelques secondes : il apparaît aussitôt dans le tableau de bord, dans l'onglet Voyages et dans l'Espace Chauffeur.</p>
-      </div>
-    </div>
-
-    <div class="grid lg:grid-cols-5 gap-6">
-      <!-- Formulaire -->
-      <form id="formNouveauVoyage" novalidate class="carte-pro lg:col-span-2 self-start">
-        <h3 class="font-bold text-navy dark:text-white text-lg mb-4 flex items-center gap-2"><span class="text-2xl">🚚</span> Nouveau fret</h3>
-
-        <div class="grid grid-cols-1 gap-4">
-          <div>
-            <label class="etiquette-pro" for="nvOrigine">Origine <span class="requis">*</span></label>
-            <input id="nvOrigine" name="origine" required list="villesEurope" autocomplete="off" placeholder="Ex : Yuncos (Toledo)" class="champ-pro">
-          </div>
-          <div class="flex justify-center -my-2">
-            <button type="button" id="nvInverser" title="Inverser origine et destination" class="text-xs font-semibold text-teal hover:text-amberdark px-3 py-1">⇅ Inverser</button>
-          </div>
-          <div>
-            <label class="etiquette-pro" for="nvDestination">Destination <span class="requis">*</span></label>
-            <input id="nvDestination" name="destination" required list="villesEurope" autocomplete="off" placeholder="Ex : Lyon (France)" class="champ-pro">
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="etiquette-pro" for="nvDate">Date de départ <span class="requis">*</span></label>
-              <input id="nvDate" name="dateDepart" type="date" required class="champ-pro">
-            </div>
-            <div>
-              <label class="etiquette-pro" for="nvTypeCommerce">Type de commerce <span class="requis">*</span></label>
-              <select id="nvTypeCommerce" name="typeCommerce" required class="champ-pro">
-                <option value="">— Choisir —</option>
-              </select>
-            </div>
-          </div>
-
-          <details class="group">
-            <summary class="cursor-pointer text-sm font-semibold text-teal hover:text-amberdark select-none">+ Détails facultatifs (client, camion, chauffeur, prix)</summary>
-            <div class="grid grid-cols-2 gap-3 mt-3">
-              <div class="col-span-2">
-                <label class="etiquette-pro" for="nvClient">Client</label>
-                <input id="nvClient" name="clientNom" class="champ-pro" placeholder="Nom du client">
-              </div>
-              <div>
-                <label class="etiquette-pro" for="nvVehicule">Camion</label>
-                <select id="nvVehicule" name="vehicule" class="champ-pro"><option value="">—</option></select>
-              </div>
-              <div>
-                <label class="etiquette-pro" for="nvChauffeur">Chauffeur</label>
-                <select id="nvChauffeur" name="chauffeurEmail" class="champ-pro"><option value="">—</option></select>
-              </div>
-              <div>
-                <label class="etiquette-pro" for="nvPoids">Poids (kg)</label>
-                <input id="nvPoids" name="poidsKg" type="number" min="0" step="1" class="champ-pro">
-              </div>
-              <div>
-                <label class="etiquette-pro" for="nvPrix">Prix HT (€)</label>
-                <input id="nvPrix" name="prixFacture" type="number" min="0" step="0.01" class="champ-pro">
-              </div>
-              <div class="col-span-2">
-                <label class="etiquette-pro" for="nvNotes">Notes</label>
-                <textarea id="nvNotes" name="notes" rows="2" class="champ-pro" placeholder="Quai, horaires, référence client…"></textarea>
-              </div>
-            </div>
-          </details>
-
-          <div class="rounded-xl border border-slate-200 dark:border-white/10 p-3">
-            <label class="flex items-center gap-2 text-sm font-semibold text-navy dark:text-white"><input type="checkbox" id="nvAvecDeca" checked> 🧾 Générer le DeCA automatiquement</label>
-            <div id="nvChampsDeca" class="grid grid-cols-2 gap-3 mt-3">
-              <div class="col-span-2"><label class="etiquette-pro" for="nvCargador">Cargador (client) *</label><input id="nvCargador" name="cargadorNombre" list="scanCargadores" class="champ-pro"></div>
-              <div><label class="etiquette-pro" for="nvCargadorNif">NIF / CIF cargador *</label><input id="nvCargadorNif" name="cargadorNif" class="champ-pro uppercase font-mono-num"></div>
-              <div><label class="etiquette-pro" for="nvMercancia">Mercancía *</label><input id="nvMercancia" name="mercancia" class="champ-pro"></div>
-              <div class="col-span-2"><label class="etiquette-pro" for="nvCargadorDomicilio">Domicilio cargador *</label><input id="nvCargadorDomicilio" name="cargadorDomicilio" class="champ-pro"></div>
-              <p class="col-span-2 text-[0.7rem] text-slate-500 dark:text-cream/50">Poids et camion : dans « Détails ». Tes données de transporteur sont reprises automatiquement. Tu as la feuille papier ? L'onglet 📷 Scanner remplit tout seul.</p>
-            </div>
-          </div>
-          <p id="nvErreur" class="hidden text-sm font-medium text-red-500"></p>
-          <button type="submit" id="nvEnregistrer" class="w-full bg-amber hover:bg-amberdark text-navy font-bold py-3.5 rounded-full transition">Enregistrer le fret</button>
-          <p id="nvSucces" class="hidden text-sm font-semibold text-teal text-center"></p>
-        </div>
-      </form>
-
-      <!-- Tableau de bord -->
-      <div class="lg:col-span-3">
-        <div id="voyagesStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4"></div>
-        <div class="flex flex-wrap items-center gap-2 mb-4">
-          <button type="button" class="filtre-voyage actif" data-filtre-voyage="tous">Tous</button>
-          <button type="button" class="filtre-voyage" data-filtre-voyage="planifie">Planifiés</button>
-          <button type="button" class="filtre-voyage" data-filtre-voyage="en_cours">En cours</button>
-          <button type="button" class="filtre-voyage" data-filtre-voyage="termine">Livrés</button>
-          <button type="button" class="filtre-voyage" data-filtre-voyage="annule">Annulés</button>
-          <input id="voyagesRecherche" type="search" placeholder="Chercher (ville, client, camion…)" class="champ-pro !w-auto flex-1 min-w-[180px] !py-2">
-        </div>
-        <div id="voyagesListe" class="space-y-3"></div>
-        <p id="voyagesVide" class="hidden text-sm text-slate-500 dark:text-cream/50 text-center py-10">Aucun voyage pour le moment. Enregistre ton premier fret avec le formulaire.</p>
-      </div>
-    </div>
-
-    <datalist id="villesEurope">
-      <option value="Yuncos (Toledo)"><option value="Toledo"><option value="Madrid"><option value="Getafe (Madrid)"><option value="Illescas (Toledo)">
-      <option value="Barcelona"><option value="Valencia"><option value="Sevilla"><option value="Zaragoza"><option value="Bilbao"><option value="Málaga"><option value="Murcia"><option value="Alicante"><option value="Valladolid"><option value="Vigo"><option value="A Coruña"><option value="Algeciras"><option value="Irún">
-      <option value="Lisboa (Portugal)"><option value="Porto (Portugal)">
-      <option value="Paris (France)"><option value="Lyon (France)"><option value="Bordeaux (France)"><option value="Toulouse (France)"><option value="Marseille (France)"><option value="Perpignan (France)"><option value="Lille (France)">
-      <option value="Milano (Italia)"><option value="Torino (Italia)"><option value="Bruxelles (Belgique)"><option value="Antwerpen (België)"><option value="Amsterdam (Nederland)"><option value="Rotterdam (Nederland)">
-      <option value="Frankfurt (Deutschland)"><option value="München (Deutschland)"><option value="Köln (Deutschland)"><option value="Luxembourg"><option value="Genève (Suisse)">
-    </datalist>
   </div>
 
   <!-- ÉCRAN "CMR" : lettre de voiture internationale — saisie, aperçu, PDF, facturation -->
@@ -1453,6 +1325,25 @@
     </div>
   </div>
 
+  <!-- ÉCRAN "ESPACE CHAUFFEUR" : ouvrir l'application d'un chauffeur depuis l'admin, sans mot de passe -->
+  <div id="adminEspaceChauffeur" class="hidden max-w-4xl mx-auto px-5 py-8">
+    <h2 class="text-2xl font-bold text-navy dark:text-white mb-1">🧑‍✈️ Espace chauffeur</h2>
+    <p class="text-sm text-slate-500 dark:text-cream/60 mb-5 max-w-2xl">Ouvre l'espace d'un chauffeur directement, sans mot de passe : ses voyages avec le compteur kilométrique, ses DeCA, carburant, incidents, messages et documents. Tu travailles exactement comme lui dans l'application.</p>
+    <div id="admChListe" class="grid sm:grid-cols-2 gap-3"></div>
+    <p id="admChVide" class="hidden text-sm text-slate-400 dark:text-cream/40 text-center py-8">Aucun chauffeur pour le moment : ajoute-toi ci-dessous.</p>
+    <details id="admChAjout" class="carte-pro mt-5">
+      <summary class="cursor-pointer font-semibold text-navy dark:text-white">+ Ajouter un chauffeur</summary>
+      <form id="admChForm" novalidate class="grid sm:grid-cols-2 gap-3 mt-4">
+        <div><label class="etiquette-pro" for="admChNom">Nom et prénom *</label><input id="admChNom" class="champ-pro"></div>
+        <div><label class="etiquette-pro" for="admChEmail">E-mail *</label><input id="admChEmail" type="email" class="champ-pro" placeholder="sert d'identifiant du chauffeur"></div>
+        <div><label class="etiquette-pro" for="admChTel">Téléphone</label><input id="admChTel" type="tel" class="champ-pro"></div>
+        <div><label class="etiquette-pro" for="admChMat">Camion habituel</label><input id="admChMat" class="champ-pro uppercase font-mono-num"></div>
+        <p id="admChEtat" class="sm:col-span-2 text-sm font-medium min-h-[1rem]"></p>
+        <button type="submit" class="sm:col-span-2 bg-amber hover:bg-amberdark text-navy font-bold py-3 rounded-full">Ajouter et ouvrir son espace</button>
+      </form>
+    </details>
+  </div>
+
   <!-- ÉCRAN "SCANNER" : feuilles de voyage (albaranes, CMR, hojas de ruta) scannées
        à la caméra ou importées → texte lu automatiquement → voyage + DeCA générés,
        feuilles archivées dans les collections protégées "albaranes" / "albaranes_pages". -->
@@ -1605,26 +1496,6 @@
       </div>
       <div id="iaListe" class="space-y-2"></div>
       <button type="button" id="iaPlus" class="hidden mt-3 text-sm font-semibold text-teal hover:text-amberdark">Afficher plus</button>
-    </div>
-  </div>
-
-  <!-- ÉCRAN "MESSAGES" : conversations avec les chauffeurs -->
-  <div id="adminMessages" class="hidden max-w-5xl mx-auto px-5 py-8">
-    <h2 class="text-2xl font-bold text-navy dark:text-white mb-1">Messages chauffeurs</h2>
-    <p class="text-sm text-slate-500 dark:text-cream/60 mb-5">Les chauffeurs t'écrivent depuis leur Espace Chauffeur ; tu réponds ici, en temps réel.</p>
-    <div class="grid md:grid-cols-3 gap-4">
-      <div class="carte-pro !p-3 md:col-span-1">
-        <select id="admMsgNouveau" class="champ-pro !py-2 mb-3"><option value="">+ Écrire à un chauffeur…</option></select>
-        <div id="admMsgConvs" class="space-y-1 max-h-[60vh] overflow-y-auto"></div>
-      </div>
-      <div class="carte-pro md:col-span-2 flex flex-col min-h-[360px]">
-        <p id="admMsgTitre" class="font-bold text-navy dark:text-white mb-3">Choisis une conversation</p>
-        <div id="admMsgFil" class="flex-1 space-y-2 max-h-[50vh] overflow-y-auto pr-1 mb-3"></div>
-        <form id="admMsgForm" class="flex gap-2 hidden">
-          <input id="admMsgTexte" class="champ-pro flex-1" placeholder="Ta réponse…" autocomplete="off">
-          <button type="submit" class="bg-amber hover:bg-amberdark text-navy font-bold px-4 rounded-full">Envoyer</button>
-        </form>
-      </div>
     </div>
   </div>
 
@@ -1827,6 +1698,10 @@
 
     <!-- VUE 1 : CONNEXION / CRÉATION DE COMPTE CHAUFFEUR -->
     <div id="chauffeurViewLogin">
+      <div class="ch-seulement-accueil text-center pt-6 pb-6">
+        <p class="ch-logo !text-4xl">BOUA<span>trans</span></p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-cream/50 mt-1">Transport routier · Yuncos (Toledo)</p>
+      </div>
       <h3 class="text-2xl font-bold text-navy dark:text-white mb-1.5">Espace Chauffeur</h3>
       <p class="text-sm text-slate-500 dark:text-cream/60 mb-6">Connecte-toi pour voir tes missions.</p>
 
@@ -1848,6 +1723,12 @@
       <p class="text-sm text-center text-slate-500 dark:text-cream/60 mt-5">
         Pas encore de compte ? <button id="chauffeurSwitchToSignup" class="text-amberdark font-semibold hover:underline">Créer un compte</button>
       </p>
+      <div class="ch-seulement-accueil mt-8 pt-5 border-t border-slate-200 dark:border-white/10">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-ch-voir-site class="text-sm font-semibold border-2 border-navy/15 dark:border-white/15 text-navy dark:text-cream rounded-xl py-3">🌐 Voir le site</button>
+          <button type="button" data-ch-admin class="text-sm font-semibold border-2 border-navy/15 dark:border-white/15 text-navy dark:text-cream rounded-xl py-3">🔐 Administration</button>
+        </div>
+      </div>
     </div>
 
     <!-- VUE 2 : CRÉATION DE COMPTE CHAUFFEUR (profil personnalisé, accès immédiat) -->
@@ -2074,7 +1955,7 @@
             <button type="button" data-ch-onglet="localisations"><span class="ch-menu-ic bg-slate-100">📍</span>Localisations</button>
             <hr>
             <button type="button" data-ch-onglet="profil"><span class="ch-menu-ic bg-slate-100">⚙️</span>Configuration</button>
-            <button type="button" id="chQuitterEspace"><span class="ch-menu-ic bg-slate-100">↩</span>Revenir au site</button>
+            <button type="button" id="chQuitterEspace"><span class="ch-menu-ic bg-slate-100">🌐</span>Voir le site BOUA Trans</button>
             <button type="button" id="chauffeurLogoutBtn" class="!text-red-500"><span class="ch-menu-ic bg-red-50">⎋</span>Déconnexion</button>
           </nav>
         </aside>
@@ -2898,6 +2779,7 @@ function afficherVueChauffeur(vue){
 let arreterEcouteMissions = null; // pour couper l'écoute précédente en changeant de compte
 
 async function verifierEtOuvrirEspaceChauffeur(){
+  if(chModeBureau) return;
   const utilisateur = window._auth && window._auth.currentUser;
   if(!utilisateur){
     afficherVueChauffeur('login');
@@ -2944,6 +2826,31 @@ function fermerModaleChauffeur(){
 }
 
 document.getElementById('chauffeurLoginBtn').addEventListener('click', ouvrirModaleChauffeur);
+// --- Espace chauffeur = accueil du site ---
+function voirLeSitePublic(){
+  try { sessionStorage.setItem('boua-voir-site', '1'); } catch (e) {}
+  document.documentElement.classList.remove('ch-accueil');
+  fermerModaleChauffeur();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-ch-voir-site]').forEach(b => b.addEventListener('click', voirLeSitePublic));
+document.querySelectorAll('[data-ch-admin]').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('adminAccessBtn').click();
+}));
+if(document.documentElement.classList.contains('ch-accueil')){
+  chauffeurModal.classList.remove('hidden');
+  chauffeurModal.classList.add('flex');
+  afficherVueChauffeur('login');
+  // La session du chauffeur est retrouvée par Firebase quelques instants après l'ouverture
+  quandFirebasePret(() => {
+    let premier = true;
+    window._authFns.onAuthStateChanged(window._auth, (u) => {
+      if(chauffeurModal.classList.contains('hidden')) return;
+      if(u || premier) verifierEtOuvrirEspaceChauffeur();
+      premier = false;
+    });
+  });
+}
 document.getElementById('chauffeurLoginBtnMobile').addEventListener('click', ouvrirModaleChauffeur);
 chauffeurModalClose.addEventListener('click', fermerModaleChauffeur);
 chauffeurModalOverlay.addEventListener('click', fermerModaleChauffeur);
@@ -3023,6 +2930,7 @@ chauffeurSignupForm.addEventListener('submit', async (e) => {
 
 // ---------- DÉCONNEXION (depuis le tableau de bord ou l'écran "non reconnu") ----------
 async function deconnecterChauffeur(){
+  if(chModeBureau) return fermerEspaceChauffeurBureau();
   const { signOut } = window._authFns;
   if(arreterEcouteMissions) arreterEcouteMissions();
   arreterGps(); chMissions = []; chViajeOuvert = null;
@@ -3093,7 +3001,7 @@ chScanInput.addEventListener('change', () => {
 async function envoyerFeuilleChauffeur(m, elements){
   const etat = () => document.querySelector(`[data-mission-etat="${CSS.escape(m.cleEtat || m.id)}"]`);
   const dire = (t) => { const el = etat(); if(el){ el.textContent = t; el.classList.remove('hidden'); } };
-  const u = window._auth && window._auth.currentUser;
+  const u = chModeBureau ? { email: chauffeurCourant.email } : (window._auth && window._auth.currentUser);
   if(!u){ alert('Reconnecte-toi à ton Espace Chauffeur.'); return; }
   try {
     const pages = [];
@@ -3106,7 +3014,7 @@ async function envoyerFeuilleChauffeur(m, elements){
     }
     pages.forEach(p => { p.source = null; });
     dire('Envoi…');
-    await archiverAlbaran(pages.slice(0, PAGES_SCAN_MAX), { db: window._db, missionId: m.id, trajet: m.trajet, chauffeurEmail: String(u.email || '').toLowerCase(),
+    await archiverAlbaran(pages.slice(0, PAGES_SCAN_MAX), { db: dbChauffeur(), missionId: m.id, trajet: m.trajet, chauffeurEmail: String(u.email || '').toLowerCase(),
       chauffeurNom: (typeof chauffeurCourant !== 'undefined' && chauffeurCourant && chauffeurCourant.nom) || '', ajoutePar: 'chauffeur' });
     dire(`✓ ${pages.length} page(s) envoyée(s) au bureau.`);
     if(!document.querySelector('[data-ch-panneau="documentos"]').classList.contains('hidden')) chargerDocumentsChauffeur();
@@ -3515,7 +3423,7 @@ async function envoyerPositionGps(final){
   const position = { lat: Math.round(p.lat * 1e6) / 1e6, lng: Math.round(p.lng * 1e6) / 1e6, date: new Date(p.t).toISOString(), precision: p.precision || null };
   updateDoc(doc(window._db, 'missions', id), { kmGps: Math.round(suiviGps.total * 10) / 10, positionActuelle: position }).catch(() => {});
   const m = chMissions.find(x => x.id === id);
-  addDoc(collection(window._db, 'localisations'), { ...baseEnregistrementChauffeur(), ...position, missionId: id, trajet: m ? `${m.villeDepart || '?'} → ${m.villeArrivee || '?'}` : '', kmGps: Math.round(suiviGps.total * 10) / 10, finale: !!final, dateCreation: serverTimestamp() }).catch(() => {});
+  addDoc(collection(dbChauffeur(), 'localisations'), { ...baseEnregistrementChauffeur(), ...position, missionId: id, trajet: m ? `${m.villeDepart || '?'} → ${m.villeArrivee || '?'}` : '', kmGps: Math.round(suiviGps.total * 10) / 10, finale: !!final, dateCreation: serverTimestamp() }).catch(() => {});
 }
 function reprendreGpsSiBesoin(){
   const actif = chMissions.find(m => ['carga', 'ruta'].includes(phaseViaje(m)));
@@ -3542,7 +3450,7 @@ function envoyerPositionMaintenant(bouton){
     const actif = chMissions.find(m => ['carga', 'ruta'].includes(phaseViaje(m)));
     const position = { lat: Math.round(pos.coords.latitude * 1e6) / 1e6, lng: Math.round(pos.coords.longitude * 1e6) / 1e6, date: new Date().toISOString(), precision: Math.round(pos.coords.accuracy) };
     try {
-      await addDoc(collection(window._db, 'localisations'), { ...baseEnregistrementChauffeur(), ...position, missionId: actif ? actif.id : '', trajet: actif ? `${actif.villeDepart} → ${actif.villeArrivee}` : '', manuelle: true, dateCreation: serverTimestamp() });
+      await addDoc(collection(dbChauffeur(), 'localisations'), { ...baseEnregistrementChauffeur(), ...position, missionId: actif ? actif.id : '', trajet: actif ? `${actif.villeDepart} → ${actif.villeArrivee}` : '', manuelle: true, dateCreation: serverTimestamp() });
       if(actif) majViaje(actif.id, { positionActuelle: position }).catch(() => {});
       bouton.textContent = '✓ Position envoyée au bureau';
       chargerLocalisationsChauffeur();
@@ -3558,7 +3466,7 @@ async function chargerDocumentsChauffeur(){
   if(!chauffeurCourant) return;
   const { collection, getDocs, query, where } = window._firestore;
   try {
-    const s = await getDocs(query(collection(window._db, 'albaranes'), where('chauffeurEmail', '==', chauffeurCourant.email)));
+    const s = await getDocs(query(collection(dbChauffeur(), 'albaranes'), where('chauffeurEmail', '==', chauffeurCourant.email)));
     chDocs = s.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => String(b.dateScan || '').localeCompare(String(a.dateScan || '')));
     const e = echapperHtml;
     z.innerHTML = chDocs.length ? chDocs.slice(0, 50).map(a => `<button type="button" data-ch-action="voir-doc" data-id="${e(a.id)}" class="ch-carte !border-l-0 flex items-center gap-3">
@@ -3577,7 +3485,7 @@ async function voirDocumentChauffeur(id){
   document.body.appendChild(fond);
   fond.querySelector('button').addEventListener('click', () => fond.remove());
   try {
-    const s = await getDocs(query(collection(window._db, 'albaranes_pages'), where('albaranId', '==', id), where('chauffeurEmail', '==', chauffeurCourant.email)));
+    const s = await getDocs(query(collection(dbChauffeur(), 'albaranes_pages'), where('albaranId', '==', id), where('chauffeurEmail', '==', chauffeurCourant.email)));
     const pages = s.docs.map(x => x.data()).sort((x, y) => x.ordre - y.ordre);
     fond.lastElementChild.innerHTML = pages.map(p => `<img src="${p.image}" alt="" class="mx-auto w-full max-w-2xl bg-white rounded">`).join('') || '<p class="text-cream text-center py-10">Aucune page.</p>';
   } catch (err) { fond.lastElementChild.innerHTML = '<p class="text-red-300 text-center py-10">Pages indisponibles.</p>'; }
@@ -3588,7 +3496,7 @@ async function chargerLocalisationsChauffeur(){
   if(!chauffeurCourant) return;
   const { collection, getDocs, query, where } = window._firestore;
   try {
-    const s = await getDocs(query(collection(window._db, 'localisations'), where('chauffeurEmail', '==', chauffeurCourant.email)));
+    const s = await getDocs(query(collection(dbChauffeur(), 'localisations'), where('chauffeurEmail', '==', chauffeurCourant.email)));
     const l = s.docs.map(x => x.data()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 40);
     const e = echapperHtml;
     z.innerHTML = l.length ? l.map(p => `<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener" class="ch-carte !border-l-0 flex items-center justify-between gap-2">
@@ -3605,7 +3513,7 @@ function ouvrirTiroirCh(){ chTiroir.classList.add('ouvert'); chTiroir.setAttribu
 function fermerTiroirCh(){ chTiroir.classList.remove('ouvert'); chTiroir.setAttribute('aria-hidden', 'true'); }
 document.getElementById('chMenuBtn').addEventListener('click', ouvrirTiroirCh);
 chTiroir.addEventListener('click', (e) => { if(e.target.closest('[data-ch-fermer-tiroir],[data-ch-onglet],#chQuitterEspace,#chauffeurLogoutBtn')) fermerTiroirCh(); });
-document.getElementById('chQuitterEspace').addEventListener('click', fermerModaleChauffeur);
+document.getElementById('chQuitterEspace').addEventListener('click', () => chModeBureau ? fermerEspaceChauffeurBureau() : voirLeSitePublic());
 function apresChangementOngletCh(nom){
   document.getElementById('chTitrePanneau').textContent = TITRES_PANNEAUX_CH[nom] || '';
   document.getElementById('chContenu').scrollTop = 0;
@@ -3616,6 +3524,98 @@ function apresChangementOngletCh(nom){
   if(nom !== 'viaje') chSaisieKm = null;
 }
 
+
+/* ---------- Admin : ouvrir l'espace d'un chauffeur sans mot de passe ---------- */
+let chModeBureau = false;
+let admChFiches = [];
+const dbChauffeur = () => chModeBureau ? dbScan() : window._db; // feuilles et positions protégées : compte admin
+async function ouvrirEcranEspaceChauffeur(){
+  const z = document.getElementById('admChListe');
+  z.innerHTML = '<p class="text-sm text-slate-400">Chargement…</p>';
+  quandFirebasePret(async () => {
+    try {
+      const { collection, getDocs } = window._firestore;
+      const [fiches, missions] = await Promise.all([getDocs(collection(window._db, 'chauffeurs')), getDocs(collection(window._db, 'missions'))]);
+      admChFiches = fiches.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.email).sort((a, b) => String(a.nom || '').localeCompare(String(b.nom || '')));
+      const ms = missions.docs.map(d => d.data());
+      const e = echapperHtmlAdmin;
+      document.getElementById('admChVide').classList.toggle('hidden', admChFiches.length > 0);
+      document.getElementById('admChAjout').open = !admChFiches.length;
+      z.innerHTML = admChFiches.map(c => {
+        const email = String(c.email).trim().toLowerCase();
+        const siens = ms.filter(m => String(m.chauffeurEmail || '').trim().toLowerCase() === email);
+        const enCours = siens.filter(m => ['carga', 'ruta'].includes(phaseViaje(m))).length;
+        const aCloturer = siens.filter(m => categorieViaje(m) === 'sin_cerrar').length;
+        return `<div class="carte-pro !p-4 flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold" style="background:${e(c.couleur || '#E8A33D')}">${e(initialesNom(c.nom))}</span>
+            <div class="min-w-0 flex-1"><p class="font-bold text-navy dark:text-white truncate">${e(c.nom || c.email)}</p>
+              <p class="text-xs text-slate-500 dark:text-cream/60 truncate">${e(c.email)}${c.matricula ? ' · 🚛 ' + e(c.matricula) : ''}</p></div>
+            ${c.statut === 'bloque' ? '<span class="badge-pro bg-red-100 text-red-600">Suspendu</span>' : ''}
+          </div>
+          <p class="text-xs text-slate-500 dark:text-cream/60">${siens.length} voyage(s)${enCours ? ` · <b class="text-amberdark">${enCours} en cours</b>` : ''}${aCloturer ? ` · <b class="text-red-500">${aCloturer} à clôturer</b>` : ''}</p>
+          <div class="flex gap-2">
+            <button type="button" data-adm-ch-ouvrir="${e(c.id)}" class="flex-1 bg-amber hover:bg-amberdark text-navy font-bold py-2.5 rounded-full">Ouvrir son espace</button>
+            <button type="button" data-adm-ch-bloquer="${e(c.id)}" class="text-xs font-semibold text-slate-500 hover:text-red-500 px-2" title="${c.statut === 'bloque' ? 'Rétablir son accès' : 'Suspendre son accès'}">${c.statut === 'bloque' ? '✓ Rétablir' : '⏸ Suspendre'}</button>
+          </div>
+        </div>`;
+      }).join('');
+    } catch (err) { z.innerHTML = `<p class="text-sm text-red-500">Chauffeurs illisibles (${echapperHtmlAdmin(err.code || err.message)}).</p>`; }
+  });
+}
+document.getElementById('admChListe').addEventListener('click', async (e) => {
+  const o = e.target.closest('[data-adm-ch-ouvrir]'), b = e.target.closest('[data-adm-ch-bloquer]');
+  if(o){ const c = admChFiches.find(x => x.id === o.dataset.admChOuvrir); if(c) ouvrirEspaceChauffeurBureau(c); }
+  if(b){
+    const c = admChFiches.find(x => x.id === b.dataset.admChBloquer); if(!c) return;
+    const statut = c.statut === 'bloque' ? 'disponible' : 'bloque';
+    if(statut === 'bloque' && !confirm(`Suspendre l'accès de ${c.nom || c.email} à son espace chauffeur ?`)) return;
+    const { doc, updateDoc } = window._firestore;
+    try { await updateDoc(doc(window._db, 'chauffeurs', c.id), { statut }); ouvrirEcranEspaceChauffeur(); } catch (err) { alert('Non enregistré (connexion ?).'); }
+  }
+});
+document.getElementById('admChForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const etat = document.getElementById('admChEtat');
+  const nom = document.getElementById('admChNom').value.trim(), email = document.getElementById('admChEmail').value.trim().toLowerCase();
+  if(!nom || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ etat.textContent = 'Nom et e-mail valide obligatoires.'; etat.className = 'sm:col-span-2 text-sm font-medium text-red-500'; return; }
+  if(admChFiches.some(c => String(c.email).trim().toLowerCase() === email)){ etat.textContent = 'Ce chauffeur existe déjà.'; etat.className = 'sm:col-span-2 text-sm font-medium text-red-500'; return; }
+  try {
+    const fiche = await creerFicheChauffeur(email, { nom, telephone: document.getElementById('admChTel').value.trim(), matricula: document.getElementById('admChMat').value.trim() });
+    e.target.reset(); etat.textContent = '';
+    await ouvrirEcranEspaceChauffeur();
+    ouvrirEspaceChauffeurBureau(fiche);
+  } catch (err) { etat.textContent = 'Non enregistré (connexion ?). Réessaie.'; etat.className = 'sm:col-span-2 text-sm font-medium text-red-500'; }
+});
+function ouvrirEspaceChauffeurBureau(fiche){
+  const email = String(fiche.email || '').trim().toLowerCase();
+  if(arreterEcouteMissions) arreterEcouteMissions();
+  arreterCarnetChauffeur();
+  chModeBureau = true;
+  chauffeurModal.style.zIndex = '80';
+  chauffeurModal.classList.remove('hidden'); chauffeurModal.classList.add('flex');
+  afficherVueChauffeur('dashboard');
+  document.getElementById('chauffeurEmailDisplay').textContent = `${email} · ouvert depuis l'administration`;
+  document.getElementById('chQuitterEspace').lastChild.textContent = "Retour à l'administration";
+  document.getElementById('chauffeurLogoutBtn').style.display = 'none';
+  ecouterMesMissions([...new Set([fiche.email, email])]);
+  ecouterMesDeca([...new Set([fiche.email, email])]);
+  demarrerCarnetChauffeur({ ...fiche, email });
+}
+function fermerEspaceChauffeurBureau(){
+  arreterGps();
+  if(arreterEcouteMissions){ arreterEcouteMissions(); arreterEcouteMissions = null; }
+  if(arreterEcouteDecaChauffeur){ arreterEcouteDecaChauffeur(); arreterEcouteDecaChauffeur = null; }
+  arreterCarnetChauffeur();
+  chMissions = []; chViajeOuvert = null; chauffeurCourant = null;
+  chModeBureau = false;
+  chauffeurModal.style.zIndex = '';
+  document.getElementById('chQuitterEspace').lastChild.textContent = 'Voir le site BOUA Trans';
+  document.getElementById('chauffeurLogoutBtn').style.display = '';
+  afficherVueChauffeur('login');
+  fermerModaleChauffeur();
+  if(vueActive === 'espaceChauffeur') ouvrirEcranEspaceChauffeur();
+}
 
 // Délégation d'événements : un seul écouteur pour tous les boutons de mission,
 // puisque la liste est reconstruite à chaque mise à jour temps réel.
@@ -4070,37 +4070,6 @@ const SCHEMAS_ADMIN = {
   ],
 
   // MODULE 1 — Flotte
-  vehicules: [
-    { champ: 'immatriculation', label: 'Immatriculation', type: 'text' },
-    { champ: 'type', label: 'Type', type: 'select', options: ['tracteur', 'porteur', 'semi-remorque', 'remorque', 'fourgon'], optionLabels: ['Tracteur', 'Porteur', 'Semi-remorque', 'Remorque', 'Fourgon'] },
-    { champ: 'marque', label: 'Marque / modèle', type: 'text' },
-    { champ: 'capaciteKg', label: 'Capacité (kg)', type: 'number' },
-    { champ: 'statut', label: 'Statut', type: 'select', options: ['actif', 'en_entretien', 'hors_service'], optionLabels: ['Actif', 'En entretien', 'Hors service'], defaut: 'actif' },
-    { champ: 'dateLivraison', label: 'Date de livraison', type: 'date' },
-    { champ: 'dateProchainEntretien', label: 'Prochain entretien', type: 'date' }
-  ],
-  chauffeurs: [
-    { champ: 'nom', label: 'Nom', type: 'text' },
-    { champ: 'email', label: 'Email', type: 'text' },
-    { champ: 'telephone', label: 'Téléphone', type: 'text' },
-    { champ: 'matricula', label: 'Camion habituel', type: 'text' },
-    { champ: 'permis', label: 'Permis', type: 'text' },
-    { champ: 'statut', label: 'Statut', type: 'select', options: ['disponible', 'en_mission', 'conge', 'bloque'], optionLabels: ['Disponible', 'En mission', 'Congé', '⛔ Accès suspendu'], defaut: 'disponible' }
-  ],
-  journees: [
-    { champ: 'date', label: 'Date', type: 'date' },
-    { champ: 'chauffeurNom', label: 'Chauffeur', type: 'text' },
-    { champ: 'matricula', label: 'Camion', type: 'text' },
-    { champ: 'kmDebut', label: 'Km début', type: 'number' },
-    { champ: 'heureDebut', label: 'Heure début', type: 'text' },
-    { champ: 'kmFin', label: 'Km fin', type: 'number' },
-    { champ: 'heureFin', label: 'Heure fin', type: 'text' },
-    { champ: '_distance', label: 'Distance', type: 'calcul', calcul: j => ({ texte: (j.kmFin !== undefined && j.kmFin !== null && j.kmFin !== '' && j.kmDebut !== undefined) ? `${(Number(j.kmFin) - Number(j.kmDebut)).toLocaleString('fr-FR')} km` : 'en cours', negatif: Number(j.kmFin) < Number(j.kmDebut) }) },
-    { champ: 'statut', label: 'État', type: 'select', options: ['ouverte', 'fermee'], optionLabels: ['🟢 En cours', 'Terminée'], defaut: 'fermee' },
-    { champ: 'observations', label: 'Observations', type: 'text' },
-    { champ: 'photoDebutUrl', label: 'Photo début', type: 'fichier', dossier: 'chauffeurs', accept: 'image/*' },
-    { champ: 'photoFinUrl', label: 'Photo fin', type: 'fichier', dossier: 'chauffeurs', accept: 'image/*' }
-  ],
   repostajes: [
     { champ: 'date', label: 'Date', type: 'date' },
     { champ: 'chauffeurNom', label: 'Chauffeur', type: 'text' },
@@ -4113,35 +4082,8 @@ const SCHEMAS_ADMIN = {
     { champ: 'station', label: 'Station', type: 'text' },
     { champ: 'ticketUrl', label: 'Ticket', type: 'fichier', dossier: 'chauffeurs', accept: 'image/*,application/pdf' }
   ],
-  incidents: [
-    { champ: 'date', label: 'Date', type: 'date' },
-    { champ: 'heure', label: 'Heure', type: 'text' },
-    { champ: 'chauffeurNom', label: 'Chauffeur', type: 'text' },
-    { champ: 'type', label: 'Type', type: 'select', options: ['panne', 'accident', 'retard', 'marchandise', 'controle', 'autre'], optionLabels: ['Panne', 'Accident', 'Retard', 'Marchandise abîmée', 'Contrôle routier', 'Autre'] },
-    { champ: 'gravite', label: 'Gravité', type: 'select', options: ['faible', 'moyenne', 'grave'], optionLabels: ['Faible', 'Moyenne', '🔴 Grave'], defaut: 'faible' },
-    { champ: 'lieu', label: 'Lieu', type: 'text' },
-    { champ: 'description', label: 'Description', type: 'texte_long' },
-    { champ: 'photoUrl', label: 'Photo', type: 'fichier', dossier: 'chauffeurs', accept: 'image/*' },
-    { champ: 'statut', label: 'Suivi', type: 'select', options: ['nouveau', 'en_cours', 'resolu'], optionLabels: ['🆕 Nouveau', 'En cours', '✅ Résolu'], defaut: 'nouveau' }
-  ],
 
   // MODULE 2 — Voyages (collection "missions", aussi lue par l'Espace Chauffeur)
-  missions: [
-    { champ: 'villeDepart', label: 'Départ', type: 'text' },
-    { champ: 'villeArrivee', label: 'Arrivée', type: 'text' },
-    { champ: 'vehicule', label: 'Véhicule', type: 'select', source: { collection: 'vehicules', valeur: v => v.immatriculation, label: v => v.immatriculation } },
-    { champ: 'chauffeurEmail', label: 'Chauffeur', type: 'select', source: { collection: 'chauffeurs', valeur: c => c.email, label: c => c.nom || c.email } },
-    { champ: 'dateDepart', label: 'Départ le', type: 'date' },
-    { champ: 'dateArrivee', label: 'Arrivée le', type: 'date' },
-    { champ: 'typeCommerce', label: 'Type de commerce', type: 'select', options: TYPES_COMMERCE.map(t => t[0]), optionLabels: TYPES_COMMERCE.map(t => t[1]) },
-    { champ: 'clientNom', label: 'Client', type: 'text' },
-    { champ: 'etapeIndex', label: 'Avancement', type: 'select', options: [0, 1, 2, 3, 4], optionLabels: ETAPES_MISSION, defaut: 0 },
-    { champ: 'statutVoyage', label: 'Statut', type: 'select', options: ['planifie', 'en_cours', 'termine', 'annule'], optionLabels: ['Planifié', 'En cours', 'Livré', 'Annulé'], defaut: 'planifie' },
-    { champ: 'kmCarga', label: 'Km au chargement', type: 'number' },
-    { champ: 'kmDescarga', label: 'Km au déchargement', type: 'number' },
-    { champ: 'kmRecorridos', label: 'Km parcourus', type: 'number' },
-    { champ: 'documentUrl', label: 'Document (CMR…)', type: 'fichier', dossier: 'voyages' }
-  ],
 
   // MODULE 3 — Rentabilité (mêmes voyages, colonnes financières)
 
@@ -4190,16 +4132,6 @@ const SCHEMAS_ADMIN = {
     { champ: 'datePublication', label: 'Date', type: 'date', defaut: () => aujourdHuiISO() },
     { champ: 'visible', label: 'Visible', type: 'checkbox', defaut: true }
   ],
-  infos: [
-    { champ: '_apercu', label: 'Photo', type: 'calcul', calcul: i => ({ html: htmlApercu(i.imageUrl, 'ℹ️') }) },
-    { champ: 'titre', label: 'Titre', type: 'text' },
-    { champ: 'texte', label: 'Texte', type: 'texte_long' },
-    { champ: 'imageUrl', label: 'Photo', type: 'fichier', dossier: 'infos', accept: 'image/*' },
-    { champ: 'fichierUrl', label: 'Pièce jointe', type: 'fichier', dossier: 'infos' },
-    { champ: 'important', label: 'Important', type: 'checkbox' },
-    { champ: 'datePublication', label: 'Date', type: 'date', defaut: () => aujourdHuiISO() },
-    { champ: 'visible', label: 'Visible', type: 'checkbox', defaut: true }
-  ],
   medias: [
     { champ: '_apercu', label: 'Aperçu', type: 'calcul', calcul: m => ({ html: apercuMedia(m) }) },
     { champ: 'type', label: 'Type', type: 'select', options: ['photo', 'video', 'youtube', 'facebook', 'instagram', 'tiktok', 'twitter'], optionLabels: ['Photo', 'Vidéo (fichier)', 'YouTube', 'Facebook', 'Instagram', 'TikTok', 'Twitter / X'] },
@@ -4225,21 +4157,6 @@ const SCHEMAS_ADMIN = {
                   rangement est décrite dans CIBLES_PUBLICATION)
    ---------------------------------------------------------------- */
 const VUES_ADMIN = {
-  journees: {
-    complet: true,
-    tri: (a, b) => String(b.date || '').localeCompare(String(a.date || '')),
-    resume: (l) => {
-      const mois = aujourdHuiISO().slice(0, 7);
-      const fermees = l.filter(j => j.kmFin !== undefined && j.kmFin !== null && j.kmFin !== '');
-      const km = (liste) => liste.reduce((t, j) => t + Math.max(0, Number(j.kmFin) - Number(j.kmDebut) || 0), 0);
-      return [
-        { label: 'Journées', valeur: String(l.length) },
-        { label: '🟢 En cours', valeur: String(l.filter(j => j.statut === 'ouverte').length) },
-        { label: 'Km ce mois-ci', valeur: km(fermees.filter(j => String(j.date || '').startsWith(mois))).toLocaleString('fr-FR') + ' km' },
-        { label: 'Km au total', valeur: km(fermees).toLocaleString('fr-FR') + ' km' }
-      ];
-    }
-  },
   repostajes: {
     complet: true,
     tri: (a, b) => String(b.date || '').localeCompare(String(a.date || '')),
@@ -4255,26 +4172,10 @@ const VUES_ADMIN = {
       ];
     }
   },
-  incidents: {
-    complet: true,
-    tri: (a, b) => (a.statut === 'nouveau' ? 0 : 1) - (b.statut === 'nouveau' ? 0 : 1) || String(b.date || '').localeCompare(String(a.date || '')),
-    resume: (l) => [
-      { label: '🆕 Nouveaux', valeur: String(l.filter(i => i.statut === 'nouveau' || !i.statut).length), negatif: l.some(i => i.statut === 'nouveau' || !i.statut) },
-      { label: 'En cours', valeur: String(l.filter(i => i.statut === 'en_cours').length) },
-      { label: 'Résolus', valeur: String(l.filter(i => i.statut === 'resolu').length) },
-      { label: '🔴 Graves', valeur: String(l.filter(i => i.gravite === 'grave').length) }
-    ]
-  },
-  missions: { references: ['vehicules', 'chauffeurs'] },
   actualites: {
     complet: true,
     televersement: { libelle: '📎 Choisir des fichiers (un fichier = une actualité)', cible: 'actualites' },
     tri: (a, b) => String(b.datePublication || '').localeCompare(String(a.datePublication || ''))
-  },
-  infos: {
-    complet: true,
-    televersement: { libelle: '📎 Choisir des fichiers (un fichier = une info)', cible: 'infos' },
-    tri: (a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0) || String(b.datePublication || '').localeCompare(String(a.datePublication || ''))
   },
   documents: {
     references: ['missions', 'vehicules'],
@@ -4898,28 +4799,24 @@ let ciblePublierActive = null;
 let publicationEnCours = false;
 
 // Deux onglets ne sont pas des tableaux : "publier" et "textes"
-const ECRANS_SPECIAUX = ['publier', 'textes', 'nouveauVoyage', 'scanVoyages', 'rechercheIA', 'cmr', 'deca', 'factureLd', 'messagesChauffeurs'];
+const ECRANS_SPECIAUX = ['publier', 'espaceChauffeur', 'scanVoyages', 'rechercheIA', 'cmr', 'deca', 'factureLd'];
 function afficherEcranAdmin(nomVue){
   const special = ECRANS_SPECIAUX.includes(nomVue);
   adminPublier.classList.toggle('hidden', nomVue !== 'publier');
-  document.getElementById('adminTextes').classList.toggle('hidden', nomVue !== 'textes');
-  document.getElementById('adminVoyagesFret').classList.toggle('hidden', nomVue !== 'nouveauVoyage');
+  document.getElementById('adminEspaceChauffeur').classList.toggle('hidden', nomVue !== 'espaceChauffeur');
   document.getElementById('adminScan').classList.toggle('hidden', nomVue !== 'scanVoyages');
   document.getElementById('adminRechercheIA').classList.toggle('hidden', nomVue !== 'rechercheIA');
   document.getElementById('adminCmr').classList.toggle('hidden', nomVue !== 'cmr');
   document.getElementById('adminDeca').classList.toggle('hidden', nomVue !== 'deca');
   document.getElementById('adminFactureLd').classList.toggle('hidden', nomVue !== 'factureLd');
-  document.getElementById('adminMessages').classList.toggle('hidden', nomVue !== 'messagesChauffeurs');
   adminZoneTableau.classList.toggle('hidden', special);
   document.getElementById('adminAddBtn').classList.toggle('hidden', special); // "+ Ajouter" n'a de sens que sur un tableau
-  if(nomVue === 'textes') afficherEditeurTextes();
-  if(nomVue === 'nouveauVoyage') ouvrirEcranVoyages(); else fermerEcranVoyages();
+  if(nomVue === 'espaceChauffeur') ouvrirEcranEspaceChauffeur();
   if(nomVue === 'cmr') ouvrirEcranCmr();
   if(nomVue === 'scanVoyages') ouvrirEcranScan();
   if(nomVue === 'rechercheIA') ouvrirEcranRechercheIA();
   if(nomVue === 'deca') ouvrirEcranDeca();
   if(nomVue === 'factureLd') ouvrirEcranFactureLd();
-  if(nomVue === 'messagesChauffeurs') ouvrirEcranMessages(); else { fermerEcranMessages(); if(window._db) majBadgeMessagesAdmin(); }
 }
 
 function allerSurOnglet(nomVue){
@@ -5326,131 +5223,6 @@ document.getElementById('cameraGarder').addEventListener('click', () => rangerPr
 adminPublier.addEventListener('click', (e) => {
   const tuile = e.target.closest('[data-camera]');
   if(tuile) ouvrirCamera(tuile.dataset.camera);
-});
-
-/* ----------------------------------------------------------------
-   ÉCRAN "TEXTES DU SITE"
-   Liste tous les textes recensés sur les pages publiques (voir
-   "TEXTES DU SITE MODIFIABLES"), section par section. Un texte se
-   modifie sur place et s'enregistre en quittant le champ ; "↺" remet
-   le texte d'origine.
-   ---------------------------------------------------------------- */
-const adminTextesListe = document.getElementById('adminTextesListe');
-const adminTextesRecherche = document.getElementById('adminTextesRecherche');
-const NOMS_ZONES_TEXTE = {
-  menu: 'Menu du haut', top: 'Haut de page (accueil)', services: 'Services', departs: 'Prochains départs',
-  galerie: 'Galerie', actualites: 'Actualités & infos', eco: 'Éco-transport',
-  pied: 'Pied de page (contact)'
-};
-
-function afficherEditeurTextes(){
-  const recherche = adminTextesRecherche.value.trim().toLowerCase();
-  const zones = [];
-  blocsTexte.forEach(bloc => { if(!zones.includes(bloc.zone)) zones.push(bloc.zone); });
-
-  adminTextesListe.innerHTML = zones.map(zone => {
-    const blocs = blocsTexte.filter(b => b.zone === zone && (!recherche || b.valeur.toLowerCase().includes(recherche) || b.defaut.toLowerCase().includes(recherche)));
-    if(!blocs.length) return '';
-    return `
-      <h3 class="text-sm font-bold uppercase tracking-wide text-amberdark mt-6 mb-2">${echapperHtml(NOMS_ZONES_TEXTE[zone] || zone)}</h3>
-      ${blocs.map(b => {
-        const modifie = b.valeur !== b.defaut;
-        return `
-        <div class="flex items-start gap-2 mb-2">
-          <textarea data-cle="${echapperHtml(b.cle)}" rows="${Math.min(6, Math.max(1, Math.ceil(b.valeur.length / 85)))}"
-            class="admin-texte flex-1 px-3 py-2 rounded-lg border ${modifie ? 'border-amber' : 'border-slate-200 dark:border-white/15'} bg-white dark:bg-navylight text-sm text-navy dark:text-cream focus:outline-none focus:border-amber">${echapperHtml(b.valeur)}</textarea>
-          <button type="button" data-retablir="${echapperHtml(b.cle)}" title="Remettre le texte d'origine" class="${modifie ? '' : 'invisible'} shrink-0 text-slate-400 hover:text-amber px-1.5 py-2">↺</button>
-        </div>`;
-      }).join('')}`;
-  }).join('') || `<p class="text-sm text-slate-400 dark:text-cream/40">Aucun texte ne correspond à cette recherche.</p>`;
-}
-
-adminTextesRecherche.addEventListener('input', afficherEditeurTextes);
-
-// --- Coordonnées (téléphone, WhatsApp, email) : enregistrées en quittant le champ
-const champsCoordonnees = document.querySelectorAll('.admin-coordonnee');
-const adminCoordonneesEtat = document.getElementById('adminCoordonneesEtat');
-
-function remplirChampsCoordonnees(){
-  champsCoordonnees.forEach(champ => {
-    if(document.activeElement !== champ) champ.value = coordonneesSite[champ.dataset.coordonneeChamp];
-  });
-}
-remplirChampsCoordonnees();
-document.addEventListener('coordonnees-modifiees', remplirChampsCoordonnees);
-
-champsCoordonnees.forEach(champ => {
-  champ.addEventListener('change', async () => {
-    const cle = champ.dataset.coordonneeChamp;
-    const valeur = champ.value.trim();
-    const dire = (message, erreur) => {
-      adminCoordonneesEtat.textContent = message;
-      adminCoordonneesEtat.className = `text-xs mt-3 ${erreur ? 'text-red-500 font-medium' : 'text-teal font-medium'}`;
-    };
-    // Une coordonnée fausse casserait les liens de contact du site : on vérifie avant d'enregistrer
-    const valide = cle === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeur) : valeur.replace(/\D/g, '').length >= 8;
-    if(!valide){
-      dire(cle === 'email' ? "Adresse email invalide : rien n'a été modifié." : "Numéro trop court : écris-le en entier, avec l'indicatif du pays. Rien n'a été modifié.", true);
-      champ.value = coordonneesSite[cle];
-      return;
-    }
-    try {
-      const { doc, setDoc } = window._firestore;
-      const nouvelles = { ...coordonneesSite, [cle]: valeur };
-      await setDoc(doc(window._db, 'contenus', 'coordonnees'), nouvelles);
-      appliquerCoordonnees(nouvelles);
-      dire("✓ Enregistré : le site utilise maintenant cette coordonnée.", false);
-    } catch (err) {
-      console.error("Erreur d'enregistrement des coordonnées :", err);
-      champ.value = coordonneesSite[cle];
-      dire(`Enregistrement impossible : ${messageErreurPublication(err)}`, true);
-    }
-  });
-});
-
-// Enregistre l'ensemble des modifications (un seul document Firestore)
-async function enregistrerTexteDuSite(cle, nouveauTexte){
-  const bloc = blocsTexte.find(b => b.cle === cle);
-  if(!bloc) return;
-  const surcharges = { ...surchargesTextes };
-  if(nouveauTexte === null || nouveauTexte === bloc.defaut) delete surcharges[cle];
-  else surcharges[cle] = { t: nouveauTexte, o: bloc.defaut };
-
-  const { doc, setDoc } = window._firestore;
-  await setDoc(doc(window._db, 'contenus', 'textes'), surcharges);
-  appliquerTextesDuSite(surcharges); // effet immédiat, sans attendre le retour de la base
-}
-
-adminTextesListe.addEventListener('focusout', async (e) => {
-  const champ = e.target.closest('.admin-texte');
-  if(!champ) return;
-  const bloc = blocsTexte.find(b => b.cle === champ.dataset.cle);
-  const texte = champ.value.trim();
-  if(!bloc || texte === bloc.valeur) return;
-  if(!texte){ champ.value = bloc.valeur; return; } // un texte vide n'est pas enregistré
-  try {
-    await enregistrerTexteDuSite(bloc.cle, texte);
-    champ.classList.add('ring-1', 'ring-teal');
-    setTimeout(() => champ.classList.remove('ring-1', 'ring-teal'), 700);
-    champ.classList.toggle('border-amber', bloc.valeur !== bloc.defaut);
-    champ.parentElement.querySelector('[data-retablir]').classList.toggle('invisible', bloc.valeur === bloc.defaut);
-  } catch (err) {
-    console.error("Erreur d'enregistrement d'un texte :", err);
-    champ.classList.add('ring-1', 'ring-red-500');
-    alert(`Enregistrement impossible : ${messageErreurPublication(err)}`);
-  }
-});
-
-adminTextesListe.addEventListener('click', async (e) => {
-  const bouton = e.target.closest('[data-retablir]');
-  if(!bouton) return;
-  try {
-    await enregistrerTexteDuSite(bouton.dataset.retablir, null);
-    afficherEditeurTextes();
-  } catch (err) {
-    console.error("Erreur de rétablissement d'un texte :", err);
-    alert(`Rétablissement impossible : ${messageErreurPublication(err)}`);
-  }
 });
 
 // Tuiles de synthèse au-dessus du tableau (vues de gestion uniquement).
@@ -9506,82 +9278,6 @@ document.getElementById('chProfilForm').addEventListener('submit', async (e) => 
   } catch (err) { const el = document.getElementById('chProEtat'); el.textContent = 'Non enregistré (connexion ?).'; el.className = 'text-sm font-medium text-red-500 min-h-[1rem]'; }
 });
 
-/* ---------- Admin : messages avec les chauffeurs ---------- */
-let admMsgDesabonnement = null;
-let admMessages = [];
-let admMsgChauffeurs = [];
-let admMsgSelection = null;
-function admMsgNomDe(email){ const c = admMsgChauffeurs.find(x => String(x.email || '').toLowerCase() === email); const m = admMessages.find(x => x.chauffeurEmail === email && x.chauffeurNom); return (c && c.nom) || (m && m.chauffeurNom) || email; }
-async function majBadgeMessagesAdmin(liste){
-  try {
-    if(!liste){ const { collection, getDocs } = window._firestore; liste = (await getDocs(collection(window._db, 'messages'))).docs.map(d => d.data()); }
-    const n = liste.filter(m => m.de === 'chauffeur' && !m.lu).length;
-    const onglet = document.querySelector('.admin-tab[data-collection="messagesChauffeurs"]');
-    if(onglet) onglet.textContent = n ? `💬 Messages (${n})` : '💬 Messages';
-  } catch (e) {}
-}
-function ouvrirEcranMessages(){
-  quandFirebasePret(async () => {
-    const { collection, getDocs, onSnapshot } = window._firestore;
-    try { admMsgChauffeurs = (await getDocs(collection(window._db, 'chauffeurs'))).docs.map(d => d.data()); } catch (e) { admMsgChauffeurs = []; }
-    document.getElementById('admMsgNouveau').innerHTML = '<option value="">+ Écrire à un chauffeur…</option>' + admMsgChauffeurs.filter(c => c.email)
-      .map(c => `<option value="${echapperHtmlAdmin(String(c.email).toLowerCase())}">${echapperHtmlAdmin(c.nom || c.email)}</option>`).join('');
-    if(admMsgDesabonnement) return;
-    admMsgDesabonnement = onSnapshot(collection(window._db, 'messages'), (snap) => {
-      admMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => String(a.envoyeLe || '').localeCompare(String(b.envoyeLe || '')));
-      afficherConversationsAdmin();
-      afficherFilAdmin();
-      majBadgeMessagesAdmin(admMessages);
-    }, (err) => { document.getElementById('admMsgConvs').innerHTML = `<p class="text-sm text-red-500">Messages illisibles (${echapperHtmlAdmin(err.code || err.message)}).</p>`; });
-  });
-}
-function fermerEcranMessages(){ if(admMsgDesabonnement){ admMsgDesabonnement(); admMsgDesabonnement = null; } }
-function afficherConversationsAdmin(){
-  const e = echapperHtmlAdmin;
-  const parChauffeur = new Map();
-  admMessages.forEach(m => { if(m.chauffeurEmail) parChauffeur.set(m.chauffeurEmail, m); });
-  if(admMsgSelection && !parChauffeur.has(admMsgSelection)) parChauffeur.set(admMsgSelection, null);
-  const conv = [...parChauffeur.entries()].sort((a, b) => String((b[1] || {}).envoyeLe || '9').localeCompare(String((a[1] || {}).envoyeLe || '9')));
-  document.getElementById('admMsgConvs').innerHTML = conv.length ? conv.map(([email, dernier]) => {
-    const nonLus = admMessages.filter(m => m.chauffeurEmail === email && m.de === 'chauffeur' && !m.lu).length;
-    return `<button type="button" data-conv="${e(email)}" class="w-full text-left rounded-xl px-3 py-2 ${email === admMsgSelection ? 'bg-amber/15' : 'hover:bg-slate-50 dark:hover:bg-white/5'}">
-      <span class="flex items-center justify-between gap-2"><span class="font-semibold text-sm text-navy dark:text-white truncate">${e(admMsgNomDe(email))}</span>${nonLus ? `<span class="bg-red-500 text-white text-[0.65rem] font-bold rounded-full px-1.5">${nonLus}</span>` : ''}</span>
-      <span class="block text-xs text-slate-500 dark:text-cream/60 truncate">${dernier ? e(dernier.texte) : 'Nouvelle conversation'}</span></button>`;
-  }).join('') : '<p class="text-sm text-slate-400 p-2">Aucun message pour l\'instant.</p>';
-}
-function afficherFilAdmin(){
-  const fil = document.getElementById('admMsgFil');
-  document.getElementById('admMsgForm').classList.toggle('hidden', !admMsgSelection);
-  if(!admMsgSelection){ fil.innerHTML = ''; return; }
-  document.getElementById('admMsgTitre').textContent = `💬 ${admMsgNomDe(admMsgSelection)}`;
-  const liste = admMessages.filter(m => m.chauffeurEmail === admMsgSelection);
-  fil.innerHTML = liste.length ? liste.map(m => bulleMessage(m, 'admin')).join('') : '<p class="text-sm text-slate-400 text-center py-6">Écris le premier message.</p>';
-  fil.scrollTop = fil.scrollHeight;
-  const { doc, updateDoc } = window._firestore;
-  liste.filter(m => m.de === 'chauffeur' && !m.lu).forEach(m => { m.lu = true; updateDoc(doc(window._db, 'messages', m.id), { lu: true }).catch(() => {}); });
-}
-document.getElementById('admMsgConvs').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-conv]'); if(!b) return;
-  admMsgSelection = b.dataset.conv; afficherConversationsAdmin(); afficherFilAdmin();
-});
-document.getElementById('admMsgNouveau').addEventListener('change', (e) => {
-  if(!e.target.value) return;
-  admMsgSelection = e.target.value; e.target.value = '';
-  afficherConversationsAdmin(); afficherFilAdmin();
-  document.getElementById('admMsgTexte').focus();
-});
-document.getElementById('admMsgForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const champ = document.getElementById('admMsgTexte');
-  const texte = champ.value.trim(); if(!texte || !admMsgSelection) return;
-  champ.value = '';
-  try {
-    const { collection, addDoc, serverTimestamp } = window._firestore;
-    await avecReessais(() => addDoc(collection(window._db, 'messages'), { chauffeurEmail: admMsgSelection, chauffeurNom: admMsgNomDe(admMsgSelection), de: 'admin', texte, lu: false, envoyeLe: new Date().toISOString(), dateCreation: serverTimestamp() }));
-  } catch (err) { champ.value = texte; alert('Message non envoyé (connexion ?).'); }
-});
-
 /* ---------- Envoyer un DeCA : WhatsApp, SMS ou e-mail à un numéro / une adresse ---------- */
 const decaEnvoiModal = document.getElementById('decaEnvoiModal');
 document.body.appendChild(decaEnvoiModal);
@@ -10254,14 +9950,12 @@ async function exporterTableauAdminEnPdf(){
 
 async function exporterVueActiveEnPdf(){
   if(vueActive === 'cmr') return telechargerCmrPdf();
-  if(vueActive === 'nouveauVoyage') return exporterVoyagesEnPdf();
   if(vueActive === 'rechercheIA') return iaDernier ? document.getElementById('iaPdf').click() : exporterElementEnPdf(document.getElementById('adminRechercheIA'), nomFichierPdf('BOUA_Trans_Recherche'));
+  if(vueActive === 'espaceChauffeur') return exporterElementEnPdf(document.getElementById('adminEspaceChauffeur'), nomFichierPdf('BOUA_Trans_Chauffeurs'));
   if(vueActive === 'scanVoyages') return exporterElementEnPdf(document.getElementById('adminScan'), nomFichierPdf('BOUA_Trans_Feuilles_de_voyage'));
   if(vueActive === 'publier') return exporterElementEnPdf(document.getElementById('adminPublier'), nomFichierPdf('BOUA_Trans_Publier'));
   if(vueActive === 'factureLd') return telechargerFactureCourante();
-  if(vueActive === 'messagesChauffeurs') return exporterElementEnPdf(document.getElementById('adminMessages'), nomFichierPdf('BOUA_Trans_Messages'));
   if(vueActive === 'deca') return exporterElementEnPdf(document.getElementById('adminDeca'), nomFichierPdf('BOUA_Trans_DeCA'));
-  if(vueActive === 'textes') return exporterElementEnPdf(document.getElementById('adminTextes'), nomFichierPdf('BOUA_Trans_Textes_du_site'));
   return exporterTableauAdminEnPdf();
 }
 
@@ -10286,326 +9980,19 @@ adminPdfBtn.addEventListener('click', async () => {
 window.BouaPdf = { chargerOutilsPdf, exporterElementEnPdf, exporterTableauEnPdf, exporterVueActiveEnPdf };
 
 
-/* ============================================================
-   FRETS & VOYAGES — formulaire + tableau de bord en temps réel
-   ============================================================ */
+/* ---------- Voyages : libellés communs (DeCA, CMR, recherche IA) ---------- */
 const STATUTS_VOYAGE = {
   planifie: { label: 'Planifié', classe: 'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-cream' },
   en_cours: { label: 'En cours', classe: 'bg-amber/20 text-amberdark' },
   termine:  { label: 'Livré',    classe: 'bg-teal/15 text-teal' },
   annule:   { label: 'Annulé',   classe: 'bg-red-100 text-red-600' }
 };
-const formNouveauVoyage = document.getElementById('formNouveauVoyage');
-const nvTypeCommerce = document.getElementById('nvTypeCommerce');
-const nvErreur = document.getElementById('nvErreur');
-const nvSucces = document.getElementById('nvSucces');
-const nvEnregistrer = document.getElementById('nvEnregistrer');
-const voyagesListe = document.getElementById('voyagesListe');
-const voyagesStats = document.getElementById('voyagesStats');
-const voyagesVide = document.getElementById('voyagesVide');
-const voyagesRecherche = document.getElementById('voyagesRecherche');
-let voyagesCache = [];
-let filtreVoyage = 'tous';
-let nombreVoyagesAffiches = 30;
-let desabonnementVoyages = null;
-
-nvTypeCommerce.insertAdjacentHTML('beforeend', TYPES_COMMERCE.map(([v, l]) => `<option value="${v}">${l}</option>`).join(''));
 const libelleTypeCommerce = (v) => (TYPES_COMMERCE.find(t => t[0] === v) || [v, v || '—'])[1];
-
-function remplirSelect(select, elements, valeur, libelle){
-  const actuel = select.value;
-  select.innerHTML = '<option value="">—</option>' + elements
-    .filter(e => valeur(e))
-    .map(e => `<option value="${echapperHtmlAdmin(valeur(e))}">${echapperHtmlAdmin(libelle(e))}</option>`).join('');
-  select.value = actuel;
-}
-
-function ouvrirEcranVoyages(){
-  const champDate = document.getElementById('nvDate');
-  if(!champDate.value) champDate.value = aujourdHuiISO();
-  quandFirebasePret(async () => {
-    chargerReferencesScan().then(() => remplirReferencesFormScan()).catch(() => {});
-    const { collection, getDocs, onSnapshot } = window._firestore;
-    try {
-      const [vehicules, chauffeurs] = await Promise.all([getDocs(collection(window._db, 'vehicules')), getDocs(collection(window._db, 'chauffeurs'))]);
-      remplirSelect(document.getElementById('nvVehicule'), vehicules.docs.map(d => d.data()), v => v.immatriculation, v => `${v.immatriculation}${v.marque ? ' · ' + v.marque : ''}`);
-      remplirSelect(document.getElementById('nvChauffeur'), chauffeurs.docs.map(d => d.data()), c => (c.email || '').toLowerCase(), c => c.nom || c.email);
-    } catch (err) { console.error('Listes camions/chauffeurs :', err); }
-    if(desabonnementVoyages || vueActive !== 'nouveauVoyage') return;
-    desabonnementVoyages = onSnapshot(collection(window._db, 'missions'), (snap) => {
-      voyagesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      afficherTableauVoyages();
-    }, (err) => {
-      console.error('Écoute des voyages :', err);
-      voyagesListe.innerHTML = `<p class="text-sm text-red-500">Impossible de lire les voyages (${echapperHtmlAdmin(err.code || err.message)}).</p>`;
-    });
-  });
-}
-function fermerEcranVoyages(){
-  if(desabonnementVoyages){ desabonnementVoyages(); desabonnementVoyages = null; }
-}
-
-function voyagesFiltres(){
-  const recherche = voyagesRecherche.value.trim().toLowerCase();
-  return voyagesCache
-    .filter(v => filtreVoyage === 'tous' || (v.statutVoyage || 'planifie') === filtreVoyage)
-    .filter(v => !recherche || [v.villeDepart, v.villeArrivee, v.clientNom, v.vehicule, v.chauffeurEmail, libelleTypeCommerce(v.typeCommerce)]
-      .some(x => String(x || '').toLowerCase().includes(recherche)))
-    .sort((a, b) => String(b.dateDepart || '').localeCompare(String(a.dateDepart || '')) || ((b.dateCreation?.seconds || 0) - (a.dateCreation?.seconds || 0)));
-}
-
 function dateCourte(iso){
   const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   if(!m) return '—';
   return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
-
-function afficherTableauVoyages(){
-  const moisCourant = aujourdHuiISO().slice(0, 7);
-  const compte = (s) => voyagesCache.filter(v => (v.statutVoyage || 'planifie') === s).length;
-  const caLivre = voyagesCache.filter(v => v.statutVoyage === 'termine').reduce((t, v) => t + (Number(v.prixFacture) || 0), 0);
-  const tuiles = [
-    { label: 'Voyages', valeur: voyagesCache.length, sous: `dont ${voyagesCache.filter(v => String(v.dateDepart || '').startsWith(moisCourant)).length} ce mois-ci`, icone: '🗺️' },
-    { label: 'Planifiés', valeur: compte('planifie'), sous: 'à charger', icone: '📅' },
-    { label: 'En cours', valeur: compte('en_cours'), sous: 'sur la route', icone: '🚛' },
-    { label: 'Livrés', valeur: compte('termine'), sous: `${formatEuros.format(caLivre)} HT`, icone: '✅' }
-  ];
-  voyagesStats.innerHTML = tuiles.map(t => `
-    <div class="carte-pro !p-4">
-      <p class="text-xs uppercase tracking-wide text-slate-400 dark:text-cream/40 flex items-center justify-between">${t.label}<span class="text-base">${t.icone}</span></p>
-      <p class="font-mono-num text-2xl font-bold text-navy dark:text-white" data-stat="${t.label}">${t.valeur}</p>
-      <p class="text-[0.7rem] text-slate-500 dark:text-cream/50">${echapperHtmlAdmin(t.sous)}</p>
-    </div>`).join('');
-
-  const liste = voyagesFiltres();
-  voyagesVide.classList.toggle('hidden', liste.length > 0);
-  if(!liste.length && voyagesCache.length) voyagesVide.textContent = 'Aucun voyage ne correspond à ce filtre.';
-  else voyagesVide.textContent = 'Aucun voyage pour le moment. Enregistre ton premier fret avec le formulaire.';
-
-  const e = echapperHtmlAdmin;
-  voyagesListe.innerHTML = liste.slice(0, nombreVoyagesAffiches).map(v => {
-    const statut = v.statutVoyage || 'planifie';
-    const details = [
-      `📅 ${dateCourte(v.dateDepart)}`,
-      v.clientNom ? `👤 ${e(v.clientNom)}` : '',
-      v.vehicule ? `🚛 ${e(v.vehicule)}` : '',
-      v.chauffeurEmail ? `🧑‍✈️ ${e(v.chauffeurEmail)}` : '',
-      v.poidsKg ? `⚖️ ${Number(v.poidsKg).toLocaleString('fr-FR')} kg` : '',
-      v.prixFacture ? `💶 ${formatEuros.format(Number(v.prixFacture))}` : '',
-      aDesKm(v.kmRecorridos) ? `<b class="text-teal">📏 ${Number(v.kmRecorridos).toLocaleString('fr-FR')} km</b> (${Number(v.kmCarga).toLocaleString('fr-FR')} → ${Number(v.kmDescarga).toLocaleString('fr-FR')})`
-        : aDesKm(v.kmCarga) ? `<b class="text-amberdark">📏 parti à ${Number(v.kmCarga).toLocaleString('fr-FR')} km${v.kmGps ? ` · ~${Number(v.kmGps).toLocaleString('fr-FR')} km GPS` : ''}</b>` : '',
-      v.positionActuelle && v.positionActuelle.lat ? `<a href="https://www.google.com/maps?q=${Number(v.positionActuelle.lat)},${Number(v.positionActuelle.lng)}" target="_blank" rel="noopener" class="underline text-teal">📍 position ${v.positionActuelle.date ? new Date(v.positionActuelle.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}</a>` : ''
-    ].filter(Boolean).join('<span class="mx-1.5 opacity-40">·</span>');
-    return `
-    <div class="carte-pro !p-4 flex flex-wrap items-center gap-3" data-voyage="${e(v.id)}">
-      <div class="w-1.5 self-stretch rounded-full ${statut === 'termine' ? 'bg-teal' : statut === 'en_cours' ? 'bg-amber' : statut === 'annule' ? 'bg-red-400' : 'bg-slate-300'}"></div>
-      <div class="flex-1 min-w-[200px]">
-        <p class="font-bold text-navy dark:text-white">${e(v.villeDepart || '?')} <span class="text-amber">→</span> ${e(v.villeArrivee || '?')}</p>
-        <p class="text-xs text-slate-500 dark:text-cream/60 mt-0.5">${details}</p>
-      </div>
-      <span class="badge-pro bg-navy/5 text-navy dark:bg-white/10 dark:text-cream">${e(libelleTypeCommerce(v.typeCommerce))}</span>
-      <select data-statut-voyage="${e(v.id)}" class="champ-pro !w-auto !py-1.5 !text-xs font-semibold" aria-label="Statut du voyage">
-        ${Object.entries(STATUTS_VOYAGE).map(([cle, s]) => `<option value="${cle}" ${cle === statut ? 'selected' : ''}>${s.label}</option>`).join('')}
-      </select>
-      <button type="button" data-deca-voyage="${e(v.id)}" class="text-xs font-bold text-amberdark hover:text-teal px-2 py-1" title="Préparer le DeCA de ce voyage">🧾 DeCA</button>
-      <button type="button" data-cmr-voyage="${e(v.id)}" class="text-xs font-bold text-teal hover:text-amberdark px-2 py-1" title="Préparer le CMR de ce voyage">📄 CMR</button>
-    </div>`;
-  }).join('') + (liste.length > nombreVoyagesAffiches
-    ? `<button type="button" id="voyagesPlus" class="w-full text-sm font-semibold text-teal hover:text-amberdark py-3">Voir plus (${liste.length - nombreVoyagesAffiches} restant(s))</button>` : '');
-}
-
-document.querySelectorAll('[data-filtre-voyage]').forEach(bouton => bouton.addEventListener('click', () => {
-  document.querySelectorAll('[data-filtre-voyage]').forEach(b => b.classList.toggle('actif', b === bouton));
-  filtreVoyage = bouton.dataset.filtreVoyage;
-  nombreVoyagesAffiches = 30;
-  afficherTableauVoyages();
-}));
-voyagesRecherche.addEventListener('input', () => { nombreVoyagesAffiches = 30; afficherTableauVoyages(); });
-
-voyagesListe.addEventListener('click', (e) => {
-  if(e.target.id === 'voyagesPlus'){ nombreVoyagesAffiches += 30; afficherTableauVoyages(); return; }
-  const boutonDeca = e.target.closest('[data-deca-voyage]');
-  if(boutonDeca){
-    decaVoyageEnAttente = boutonDeca.dataset.decaVoyage;
-    decaIdCourant = null;
-    formDeca.dataset.pret = '1';
-    allerSurOnglet('deca');
-    nouveauDeca().then(() => appliquerVoyageEnAttenteDeca());
-    return;
-  }
-  const boutonCmr = e.target.closest('[data-cmr-voyage]');
-  if(boutonCmr){
-    const voyage = voyagesCache.find(v => v.id === boutonCmr.dataset.cmrVoyage);
-    allerSurOnglet('cmr');
-    if(voyage) nouveauCmr(voyage);
-  }
-});
-voyagesListe.addEventListener('change', async (e) => {
-  const select = e.target.closest('[data-statut-voyage]');
-  if(!select) return;
-  const { doc, updateDoc } = window._firestore;
-  const maj = { statutVoyage: select.value };
-  if(select.value === 'termine') maj.etapeIndex = ETAPES_MISSION.length - 1;
-  try {
-    await updateDoc(doc(window._db, 'missions', select.dataset.statutVoyage), maj);
-  } catch (err) {
-    console.error('Statut voyage :', err);
-    alert("Le statut n'a pas pu être enregistré (vérifie ta connexion).");
-  }
-});
-
-document.getElementById('nvInverser').addEventListener('click', () => {
-  const o = document.getElementById('nvOrigine'), d = document.getElementById('nvDestination');
-  [o.value, d.value] = [d.value, o.value];
-});
-
-// Messages clairs pour les 4 champs obligatoires
-const MESSAGES_VOYAGE = {
-  nvOrigine: "Indique la ville d'origine.",
-  nvDestination: 'Indique la ville de destination.',
-  nvDate: 'Choisis la date de départ.',
-  nvTypeCommerce: 'Choisis le type de commerce.'
-};
-function verifierFormulaireVoyage(){
-  for(const [id, message] of Object.entries(MESSAGES_VOYAGE)){
-    const champ = document.getElementById(id);
-    champ.setCustomValidity(champ.value.trim() ? '' : message);
-    champ.classList.add('champ-touche');
-  }
-  const origine = document.getElementById('nvOrigine'), destination = document.getElementById('nvDestination');
-  if(origine.value.trim() && origine.value.trim().toLowerCase() === destination.value.trim().toLowerCase()){
-    destination.setCustomValidity("La destination doit être différente de l'origine.");
-  }
-  const invalide = formNouveauVoyage.querySelector(':invalid');
-  if(invalide){
-    nvErreur.textContent = invalide.validationMessage;
-    nvErreur.classList.remove('hidden');
-    invalide.reportValidity();
-    invalide.focus();
-    return false;
-  }
-  nvErreur.classList.add('hidden');
-  return true;
-}
-Object.keys(MESSAGES_VOYAGE).forEach(id => {
-  const champ = document.getElementById(id);
-  champ.addEventListener(champ.tagName === 'SELECT' || champ.type === 'date' ? 'change' : 'input', () => {
-    champ.setCustomValidity('');
-    if(id === 'nvDestination' || id === 'nvOrigine') document.getElementById('nvDestination').setCustomValidity('');
-    nvErreur.classList.add('hidden');
-  });
-});
-
-let enregistrementVoyageEnCours = false;
-formNouveauVoyage.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  if(enregistrementVoyageEnCours || !verifierFormulaireVoyage()) return;
-  if(!window._db){ nvErreur.textContent = 'Connexion à la base en cours… réessaie dans un instant.'; nvErreur.classList.remove('hidden'); return; }
-  const f = formNouveauVoyage.elements;
-  const voyage = {
-    villeDepart: f.origine.value.trim(),
-    villeArrivee: f.destination.value.trim(),
-    dateDepart: f.dateDepart.value,
-    typeCommerce: f.typeCommerce.value,
-    statutVoyage: 'planifie',
-    etapeIndex: 0,
-    source: 'formulaire_fret'
-  };
-  if(f.clientNom.value.trim()) voyage.clientNom = f.clientNom.value.trim();
-  if(f.vehicule.value) voyage.vehicule = f.vehicule.value;
-  if(f.chauffeurEmail.value) voyage.chauffeurEmail = f.chauffeurEmail.value.toLowerCase();
-  if(f.poidsKg.value !== '') voyage.poidsKg = Number(f.poidsKg.value);
-  if(f.prixFacture.value !== '') voyage.prixFacture = Number(f.prixFacture.value);
-  if(f.notes.value.trim()) voyage.notes = f.notes.value.trim();
-
-  // DeCA automatique : on vérifie avant de créer quoi que ce soit
-  let deca = null;
-  if(document.getElementById('nvAvecDeca').checked){
-    if(!scanTransporteur){ try { await chargerReferencesScan(); } catch (err) { /* on continue */ } }
-    const t = donneesTransporteur();
-    const ch = scanChauffeurs.find(c => String(c.email || '').toLowerCase() === voyage.chauffeurEmail);
-    deca = { ...t, cargadorNombre: f.cargadorNombre.value.trim(), cargadorNif: f.cargadorNif.value.trim(), cargadorDomicilio: f.cargadorDomicilio.value.trim(),
-      mercancia: f.mercancia.value.trim(), pesoKg: f.poidsKg.value, matricula: voyage.vehicule || t.matricula || '', origen: voyage.villeDepart, destino: voyage.villeArrivee,
-      fechaCarga: voyage.dateDepart, chauffeurEmail: voyage.chauffeurEmail || '', observaciones: voyage.notes || '' };
-    if(ch && ch.nom) deca.conductorNombre = ch.nom;
-    const manquants = CHAMPS_OBLIGATOIRES_DECA.filter(c => !String(deca[c] ?? '').trim());
-    if(manquants.length){
-      const champsForm = { cargadorNombre: 'nvCargador', cargadorNif: 'nvCargadorNif', cargadorDomicilio: 'nvCargadorDomicilio', mercancia: 'nvMercancia', pesoKg: 'nvPoids', matricula: 'nvVehicule' };
-      manquants.forEach(c => { if(champsForm[c]) document.getElementById(champsForm[c]).classList.add('champ-touche'); });
-      if(manquants.includes('pesoKg') || manquants.includes('matricula')) formNouveauVoyage.querySelector('details').open = true;
-      const transp = manquants.filter(c => c.startsWith('transportista'));
-      nvErreur.textContent = `Pour le DeCA, il manque : ${manquants.filter(c => !c.startsWith('transportista')).map(c => LIBELLES_DECA[c]).join(', ')}${transp.length ? `${manquants.length > transp.length ? ' — et ' : ''}tes données de transporteur (${transp.map(c => LIBELLES_DECA[c]).join(', ')}) : remplis-les une fois dans l'onglet 📷 Scanner (section Transportista)` : ''}. Ou décoche « Générer le DeCA ».`;
-      nvErreur.classList.remove('hidden');
-      return;
-    }
-    if(deca.cargadorNif && !nifValide(deca.cargadorNif) && !confirm(`NIF du cargador « ${deca.cargadorNif} » : format ou lettre de contrôle incorrect.\nGénérer quand même ?`)) return;
-    if(!voyage.clientNom) voyage.clientNom = deca.cargadorNombre;
-  }
-
-  enregistrementVoyageEnCours = true;
-  nvEnregistrer.disabled = true;
-  nvEnregistrer.textContent = 'Enregistrement…';
-  try {
-    const res = await creerVoyageComplet({ voyage, deca });
-    if(deca && deca.cargadorNif) scanConnus.set(deca.cargadorNif.toUpperCase(), { nombre: deca.cargadorNombre, domicilio: deca.cargadorDomicilio });
-    formNouveauVoyage.reset();
-    formNouveauVoyage.querySelectorAll('.champ-touche').forEach(c => c.classList.remove('champ-touche'));
-    document.getElementById('nvDate').value = aujourdHuiISO();
-    const e2 = echapperHtmlAdmin;
-    nvSucces.innerHTML = `✓ Fret ${e2(voyage.villeDepart)} → ${e2(voyage.villeArrivee)} enregistré.`
-      + (res.deca ? `<br>✓ DeCA <span class="font-mono-num">${e2(res.deca.numero)}</span> généré · <button type="button" class="underline" data-nv-qr="${e2(res.deca.id)}">QR</button> · <button type="button" class="underline" data-nv-pdf="${e2(res.deca.id)}">PDF</button>` : '')
-      + (res.erreurDeca ? `<br><span class="text-red-500">⚠️ DeCA non généré : ${e2(String(res.erreurDeca.message).replace(/\.+$/, ''))}.</span> <button type="button" class="underline" data-nv-completer="${e2(res.voyageId)}">Le compléter</button>` : '');
-    nvSucces.classList.remove('hidden');
-    clearTimeout(nvSucces._minuterie);
-    nvSucces._minuterie = setTimeout(() => nvSucces.classList.add('hidden'), 20000);
-    document.getElementById('nvOrigine').focus();
-  } catch (err) {
-    console.error('Enregistrement du fret :', err);
-    nvErreur.textContent = "Le fret n'a pas pu être enregistré (vérifie ta connexion et les règles Firestore).";
-    nvErreur.classList.remove('hidden');
-  } finally {
-    enregistrementVoyageEnCours = false;
-    nvEnregistrer.disabled = false;
-    nvEnregistrer.textContent = 'Enregistrer le fret';
-  }
-});
-
-nvSucces.addEventListener('click', (e) => {
-  const qr = e.target.closest('[data-nv-qr]'), pdf = e.target.closest('[data-nv-pdf]'), c = e.target.closest('[data-nv-completer]');
-  if(qr) afficherQrDeca(qr.dataset.nvQr);
-  if(pdf) ouvrirPdfDeca(pdf.dataset.nvPdf);
-  if(c){ decaVoyageEnAttente = c.dataset.nvCompleter; allerSurOnglet('deca'); }
-});
-document.getElementById('nvAvecDeca').addEventListener('change', (e) => document.getElementById('nvChampsDeca').classList.toggle('hidden', !e.target.checked));
-document.getElementById('nvCargadorNif').addEventListener('change', (e) => {
-  const c = scanConnus.get(e.target.value.trim().toUpperCase());
-  if(!c) return;
-  if(!document.getElementById('nvCargador').value.trim()) document.getElementById('nvCargador').value = c.nombre;
-  if(!document.getElementById('nvCargadorDomicilio').value.trim()) document.getElementById('nvCargadorDomicilio').value = c.domicilio;
-});
-document.getElementById('nvCargador').addEventListener('change', (e) => {
-  const nom = e.target.value.trim().toLowerCase();
-  const t = [...scanConnus.entries()].find(([, c]) => String(c.nombre).toLowerCase() === nom);
-  if(!t) return;
-  if(!document.getElementById('nvCargadorNif').value.trim()) document.getElementById('nvCargadorNif').value = t[0];
-  if(!document.getElementById('nvCargadorDomicilio').value.trim()) document.getElementById('nvCargadorDomicilio').value = t[1].domicilio;
-});
-
-function exporterVoyagesEnPdf(){
-  const liste = voyagesFiltres();
-  return exporterTableauEnPdf({
-    titre: 'Frets & voyages',
-    sousTitre: `${liste.length} voyage(s)${filtreVoyage !== 'tous' ? ' · ' + STATUTS_VOYAGE[filtreVoyage].label : ''}`,
-    colonnes: ['Départ le', 'Origine', 'Destination', 'Type de commerce', 'Client', 'Camion', 'Chauffeur', 'Poids (kg)', 'Prix HT', 'Statut'],
-    lignes: liste.map(v => [
-      valeurColonnePdf({ type: 'date', champ: 'd' }, { d: v.dateDepart }), v.villeDepart || '', v.villeArrivee || '', libelleTypeCommerce(v.typeCommerce),
-      v.clientNom || '', v.vehicule || '', v.chauffeurEmail || '', v.poidsKg ? Number(v.poidsKg).toLocaleString('fr-FR') : '',
-      v.prixFacture ? formatEuros.format(Number(v.prixFacture)) : '', (STATUTS_VOYAGE[v.statutVoyage || 'planifie'] || {}).label || ''
-    ]),
-    nomFichier: nomFichierPdf(`BOUA_Trans_Voyages_${aujourdHuiISO()}`)
-  });
-}
-
 
 /* ============================================================
    CMR — lettre de voiture internationale
