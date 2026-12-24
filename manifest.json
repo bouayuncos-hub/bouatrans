@@ -2,19 +2,47 @@
   "id": "/",
   "name": "BOUA Trans",
   "short_name": "BOUA Trans",
-  "description": "Transporteur autonome à Yuncos (Toledo) — transport de marchandises dans toute l'Espagne.",
+  "description": "Factures, voyages, carburant, DeCA, scanner, médias et page publique.",
   "lang": "fr",
-  "dir": "ltr",
-  "start_url": "/",
+  "start_url": "/#/dashboard",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0F1F38",
-  "theme_color": "#0F1F38",
-  "categories": ["business", "productivity"],
-  "prefer_related_applications": false,
+  "background_color": "#0e162b",
+  "theme_color": "#0e162b",
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icones/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icones/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icones/logo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Photo / vidéo",
+      "url": "/#/medias"
+    },
+    {
+      "name": "Factures",
+      "url": "/#/factures"
+    },
+    {
+      "name": "Dépenses",
+      "url": "/#/depenses"
+    }
   ]
 }
