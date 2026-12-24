@@ -4,7 +4,7 @@
    Le document est en espagnol, car il est destiné aux agents de contrôle espagnols. */
 import { tr } from './langue.js';
 import { $, $$, esc, fmtDate, today, badge, bouton, openModal, closeModal, toast, telecharger } from './outils.js';
-import { donnees, enregistrer, codeSecret, lienDeca, publierDeca, peutModifier } from './cloud.js';
+import { donnees, enregistrer, codeSecret, lienDeca, publierDeca, peutModifier, dernierNumero } from './cloud.js';
 import { creerModule, champHtml, lireFormulaire, formulaire, ouvrirFichier } from './crud.js';
 import { partagerLien } from './liens.js';
 import { Pdf, imprimable } from './pdf.js';
@@ -82,7 +82,7 @@ const bas = [
 ];
 const ENVOI = [['origen', 'Lieu de départ'], ['destino', 'Lieu d’arrivée'], ['mercancia', 'Nature de la marchandise'], ['peso', 'Poids (ex. 12 000 kg)']];
 const envoiHtml = (e = {}) => `<div class="envoi">${ENVOI.map(([k, l]) => `<input class="input" data-e="${k}" maxlength="200" placeholder="${tr(l)}" aria-label="${tr(l)}" value="${esc(e[k])}">`).join('')}<button type="button" class="btn-secondary btn-sm" data-l="retirer" aria-label="${tr('Retirer cet envoi')}">✕</button></div>`;
-const prochain = (date) => { const b = `DECA-${date.slice(0, 4)}-`; return b + String(donnees.deca.reduce((m, x) => ((x.numero || '').startsWith(b) ? Math.max(m, parseInt(x.numero.slice(b.length), 10) || 0) : m), 0) + 1).padStart(4, '0'); };
+const prochain = (date) => { const b = `DECA-${date.slice(0, 4)}-`; return b + String(donnees.deca.reduce((m, x) => ((x.numero || '').startsWith(b) ? Math.max(m, parseInt(x.numero.slice(b.length), 10) || 0) : m), dernierNumero(b)) + 1).padStart(4, '0'); };
 const majuscule = (s) => s.toUpperCase().replace(/[\s-]+/g, ' ').trim();
 
 // Chargeurs des DeCA précédents (le plus récent d'abord), pour ne pas tout réécrire

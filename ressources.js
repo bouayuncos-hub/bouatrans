@@ -2,7 +2,7 @@
 import { tr } from './langue.js';
 import { esc, fmtDate, fmtMoney, today, plusJours, nombre, arrondi, badge, bouton, table, openModal } from './outils.js';
 import { donnees } from './cloud.js';
-import { creerModule } from './crud.js';
+import { creerModule, suiteInfinie, PAQUET } from './crud.js';
 
 const alpha = (a, b) => String(a.nom || '').localeCompare(String(b.nom || ''), 'fr');
 const lib = (l, v) => (l.find((x) => x[0] === v) || [v, v || '—'])[1];
@@ -43,7 +43,11 @@ export const vehicules = creerModule({
       ${ECHEANCES.filter(([k]) => r[k]).map(([k, l]) => `<p>${esc(tr(l))} : <strong>${fmtDate(r[k])}</strong></p>`).join('')}
       <p class="resume">${tr('Carburant')} ${an} : <strong>${som(donnees.carburant.filter((x) => x.vehicule === r.id && (x.date || '').startsWith(an)))}</strong> · ${tr('Voyages')} ${an} : <strong>${donnees.voyages.filter((x) => x.vehicule === r.id && (x.date || '').startsWith(an)).length}</strong></p>
       <p class="resume">${tr('Dépenses')} ${an} : <strong>${som(d.filter((x) => (x.date || '').startsWith(an)))}</strong> · ${tr('Total')} : <strong>${som(d)}</strong></p>
-      ${table(d, [{ label: 'Date', render: (x) => fmtDate(x.date) }, { label: 'Libellé', render: (x) => esc(x.libelle) }, { label: 'Catégorie', render: (x) => esc(tr(x.categorie)) }, { label: 'Montant', render: (x) => fmtMoney(x.montant) }], 'Choisissez ce véhicule dans vos dépenses pour les voir ici.')}`, { large: true });
+      <div id="dossier-dep"></div>`, { large: true });
+    const colonnes = [{ label: 'Date', render: (x) => fmtDate(x.date) }, { label: 'Libellé', render: (x) => esc(x.libelle) }, { label: 'Catégorie', render: (x) => esc(tr(x.categorie)) }, { label: 'Montant', render: (x) => fmtMoney(x.montant) }];
+    let n = PAQUET;
+    const montrer = () => { const z = document.getElementById('dossier-dep'); if (!z) return; z.innerHTML = table(d.slice(0, n), colonnes, 'Choisissez ce véhicule dans vos dépenses pour les voir ici.'); suiteInfinie(z, d.length - Math.min(n, d.length), () => { n += PAQUET; montrer(); }); };
+    montrer();
     return true;
   },
   csv: [['Nom', (r) => r.nom], ['Immatriculation', (r) => r.plaque], ['Type', (r) => tr(lib(GENRE_V, r.genre))], ['Marque et modèle', (r) => r.marque], ['Conducteur habituel', (r) => r.conducteur], ['Kilométrage', (r) => r.km], ...ECHEANCES.map(([k, l]) => [l, (r) => r[k]])]

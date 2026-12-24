@@ -1,5 +1,9 @@
 /* BOUA Trans — Traductions : arabe. À gauche le texte français d'origine, à droite la traduction. */
 export default {
+  "Les éléments supprimés restent ici 15 jours, puis disparaissent.": "تبقى العناصر المحذوفة هنا 15 يوماً ثم تختفي.",
+  "Les documents, fichiers, photos, vidéos, factures et DeCA de plus de 3 mois y arrivent tout seuls.": "تصل إلى هنا تلقائياً المستندات والملفات والصور والفيديوهات والفواتير و DeCA التي مضى عليها أكثر من 3 أشهر.",
+  "Conservation 3 mois": "الاحتفاظ 3 أشهر",
+  "Conservation : 3 mois, puis corbeille 15 jours, puis effacement.": "الاحتفاظ: 3 أشهر، ثم سلة المحذوفات 15 يوماً، ثم الحذف.",
   "Reçu par partage": "تم الاستلام عبر المشاركة",
   "Vérifiez puis enregistrez : tout sera rangé dans Documents.": "تحقق ثم احفظ: سيُرتّب كل شيء في المستندات.",
   "Titre (facultatif, sinon le nom de chaque fichier)": "العنوان (اختياري، وإلا اسم كل ملف)",

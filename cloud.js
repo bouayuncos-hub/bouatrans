@@ -179,18 +179,21 @@ export function supprimer(col, id) {
   deleteDoc(refItem(col, id)).catch(signaler);
 }
 
-/* ---------- Corbeille (30 jours) ---------- */
-export function mettreCorbeille(col, item) {
+/* ---------- Corbeille (15 jours) ---------- */
+export const JOURS_CORBEILLE = 15;
+export function mettreCorbeille(col, item, par = nomUtilisateur()) {
   const { id, ...data } = item;
   const b = writeBatch(db);
-  b.set(doc(db, 'users', base(), 'corbeille', newId()), { col, idItem: id, item: propre(data), titre: titreDe(data), par: nomUtilisateur(), date: new Date().toISOString() });
+  b.set(doc(db, 'users', base(), 'corbeille', newId()), { col, idItem: id, item: propre(data), titre: titreDe(data), par, date: new Date().toISOString() });
   b.delete(refItem(col, id));
   b.commit().catch(signaler);
   noter('suppression', col, titreDe(data));
 }
 export function restaurer(c) {
   const b = writeBatch(db);
-  b.set(doc(db, 'users', base(), c.col, c.idItem), propre(c.item));
+  // fichier joint seul (la fiche est restée en place) : on le remet dans la fiche
+  if (c.champ) b.set(doc(db, 'users', base(), c.col, c.idItem), { [c.champ]: propre(c.item[c.champ]) }, { merge: true });
+  else b.set(doc(db, 'users', base(), c.col, c.idItem), propre(c.item));
   b.delete(doc(db, 'users', base(), 'corbeille', c.id));
   b.commit().catch(signaler);
   noter('restauration', c.col, c.titre);
@@ -202,9 +205,45 @@ export function viderCorbeille(liste) {
   }
 }
 export function purgerCorbeille() {
-  const limite = new Date(Date.now() - 30 * 86400000).toISOString();
+  const limite = new Date(Date.now() - JOURS_CORBEILLE * 86400000).toISOString();
   viderCorbeille(donnees.corbeille.filter((c) => c.date < limite));
 }
+
+/* ---------- Conservation : 3 mois, puis corbeille (15 jours), puis effacement ----------
+   Fiches entières : documents, photos et vidéos, factures et devis, DeCA.
+   Fiches gardées, seul le fichier joint part : dépenses, carburant, voyages. */
+export const JOURS_CONSERVATION = 90;
+const ENTIERS = ['documents', 'medias', 'factures', 'deca'];
+const JOINTS = { depenses: 'justificatif', carburant: 'ticket', voyages: 'feuille' };
+const AUTO = 'Suppression automatique (3 mois)';
+export function appliquerConservation() {
+  const limite = new Date(Date.now() - JOURS_CONSERVATION * 86400000).toISOString().slice(0, 10);
+  const vieux = (r) => { const a = String(r.creeLe || r.date || '').slice(0, 10); return !!a && a < limite; };
+  // Les numéros de factures et de DeCA ne doivent jamais revenir en arrière : on garde le dernier
+  const compteurs = { ...(donnees.entreprise.compteurs || {}) }; let change = false;
+  for (const col of ['factures', 'deca']) for (const r of (donnees[col] || []).filter(vieux)) {
+    const m = String(r.numero || '').match(/^(.*-)(\d+)$/);
+    if (m && !(compteurs[m[1]] >= +m[2])) { compteurs[m[1]] = +m[2]; change = true; }
+  }
+  if (change) { const { ...e } = donnees.entreprise; enregistrerEntreprise({ ...e, compteurs }); }
+  let n = 0;
+  for (const col of ENTIERS) for (const r of (donnees[col] || []).filter(vieux)) {
+    mettreCorbeille(col, col === 'medias' ? { ...r, publie: false } : r, AUTO);
+    if (col === 'medias' && r.publie && donnees.page) retirerMedia(r);
+    n++;
+  }
+  for (const [col, champ] of Object.entries(JOINTS)) for (const r of (donnees[col] || []).filter((x) => x[champ] && vieux(x))) {
+    const b = writeBatch(db);
+    b.set(doc(db, 'users', base(), 'corbeille', newId()), { col, idItem: r.id, champ, item: propre({ [champ]: r[champ] }), titre: `📎 ${titreDe(r)}`.slice(0, 120), par: AUTO, date: new Date().toISOString() });
+    b.update(refItem(col, r.id), { [champ]: null });
+    b.commit().catch(signaler);
+    n++;
+  }
+  if (n) noter('suppression', 'conservation', `${n} élément(s) de plus de 3 mois`);
+  return n;
+}
+// Prochain numéro d'une série (FAC-2026-, DECA-2026-…) en tenant compte des éléments déjà effacés
+export const dernierNumero = (base_) => donnees.entreprise.compteurs?.[base_] || 0;
 
 /* ---------- Équipe ---------- */
 export const codeSecret = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), (n) => 'abcdefghijklmnopqrstuvwxyz234567'[n % 32]).join('');

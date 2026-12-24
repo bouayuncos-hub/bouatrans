@@ -21,7 +21,7 @@ export const documents = creerModule({
   filtre: { tous: 'Toutes les catégories', valeur: (r) => r.categorie, options: [['scans', '🗂️ Tous les scans du site'], ...CATS] },
   source: (f) => (f === 'scans' ? tousLesScans() : null),
   standard: (r) => !r.ailleurs,
-  haut: () => `<p class="aide sans">${tr('Tous vos scans (tickets, feuilles de route, DeCA, justificatifs…) sont gardés et regroupés dans « Tous les scans du site ».')}</p>`,
+  haut: () => `<p class="aide sans">${tr('Tous vos scans (tickets, feuilles de route, DeCA, justificatifs…) sont gardés et regroupés dans « Tous les scans du site ».')} <strong>${tr('Conservation : 3 mois, puis corbeille 15 jours, puis effacement.')}</strong></p>`,
   champs: [
     { n: 'titre', l: 'Titre', req: true, large: true },
     { n: 'categorie', l: 'Catégorie', t: 'select', options: CATS },

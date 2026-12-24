@@ -1,5 +1,9 @@
 /* BOUA Trans — Traductions : espagnol. À gauche le texte français d'origine, à droite la traduction. */
 export default {
+  "Les éléments supprimés restent ici 15 jours, puis disparaissent.": "Los elementos eliminados permanecen aquí 15 días y luego desaparecen.",
+  "Les documents, fichiers, photos, vidéos, factures et DeCA de plus de 3 mois y arrivent tout seuls.": "Los documentos, archivos, fotos, vídeos, facturas y DeCA de más de 3 meses llegan aquí automáticamente.",
+  "Conservation 3 mois": "Conservación 3 meses",
+  "Conservation : 3 mois, puis corbeille 15 jours, puis effacement.": "Conservación: 3 meses, luego papelera 15 días y después borrado.",
   "Reçu par partage": "Recibido por compartir",
   "Vérifiez puis enregistrez : tout sera rangé dans Documents.": "Compruebe y guarde: todo se ordenará en Documentos.",
   "Titre (facultatif, sinon le nom de chaque fichier)": "Título (opcional, si no, el nombre de cada archivo)",

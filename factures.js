@@ -3,7 +3,7 @@
    puis la facture ne change plus : pour l'annuler, on crée une facture rectificative. */
 import { tr, langue } from './langue.js';
 import { $, $$, esc, lignesHtml, fmtDate, fmtMoney, today, plusJours, nombre, arrondi, badge, bouton, openModal, closeModal, toast, apercu } from './outils.js';
-import { donnees, enregistrer, peutModifier, demanderSignature, retirerSignature, lienSignature, envoyerFichier, supprimerFichier } from './cloud.js';
+import { donnees, enregistrer, peutModifier, demanderSignature, retirerSignature, lienSignature, envoyerFichier, supprimerFichier, dernierNumero } from './cloud.js';
 import { partagerLien } from './liens.js';
 import { creerModule, champHtml, lireFormulaire, formulaire, ouvrirFichier } from './crud.js';
 import { totaux, documentHtml } from './document.js';
@@ -21,7 +21,7 @@ const identite = ({ signature, logo, ...e }) => e; // signature et logo ne sont 
 function prochainNumero(prefixe, date) {
   const base = `${prefixe}-${date.slice(0, 4)}-`;
   const max = donnees.factures.filter((f) => (f.numero || '').startsWith(base))
-    .reduce((m, f) => Math.max(m, parseInt(f.numero.slice(base.length), 10) || 0), 0);
+    .reduce((m, f) => Math.max(m, parseInt(f.numero.slice(base.length), 10) || 0), dernierNumero(base));
   return base + String(max + 1).padStart(4, '0');
 }
 

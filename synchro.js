@@ -1,5 +1,5 @@
 /* BOUA Trans — Liaisons automatiques entre modules */
-import { donnees, estCharge, peutModifier, estProprietaire, enregistrer, bloquerCreneau, libererCreneau, purgerCorbeille } from './cloud.js';
+import { donnees, estCharge, peutModifier, estProprietaire, enregistrer, bloquerCreneau, libererCreneau, purgerCorbeille, appliquerConservation, LISTES } from './cloud.js';
 import { today } from './outils.js';
 import { creneauxOccupes } from './creneaux.js';
 
@@ -34,6 +34,10 @@ export function synchroniser() {
   clearTimeout(attente);
   attente = setTimeout(() => {
     devisSignes(); creneaux();
-    if (!purge && estProprietaire() && estCharge('corbeille')) { purge = true; purgerCorbeille(); }
+    if (!purge && estProprietaire() && estCharge('corbeille', 'entreprise', ...LISTES)) {
+      purge = true; purgerCorbeille();
+      const n = appliquerConservation();
+      if (n) console.info(`[Conservation] ${n} élément(s) de plus de 3 mois mis à la corbeille`);
+    }
   }, 600);
 }

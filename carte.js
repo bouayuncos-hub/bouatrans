@@ -4,6 +4,8 @@
 import { tr } from './langue.js';
 import { $, esc, fmtDate, nombre, today, plusJours, openModal } from './outils.js';
 import { donnees, peutModifier } from './cloud.js';
+import { suiteInfinie, PAQUET } from './crud.js';
+let nL = PAQUET;
 
 const cle = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 /* ---------- Trouver une ville ---------- */
@@ -125,14 +127,15 @@ export const carte = {
     if (!zone?.isConnected || !$('.carte', zone)) return;
     const l = liste(); const v = l.find((x) => x.id === choisi);
     const trace = JSON.stringify((v ? [v] : l).map((x) => [x.origine, x.destination, x.date, x.kmFin]));
-    $('.carte-liste', zone).innerHTML = l.length ? `${v ? `<button type="button" data-v="">← ${tr('Tous les voyages')}</button>` : ''}${l.map((x) => `<button type="button" data-v="${esc(x.id)}" aria-pressed="${x.id === choisi}"><strong><bdi>${esc(x.origine)} → ${esc(x.destination)}</bdi></strong><small><bdi>${fmtDate(x.date)}</bdi>${kmDe(x) ? ` · <bdi>${kmDe(x)} km</bdi>` : ''}</small></button>`).join('')}`
+    $('.carte-liste', zone).innerHTML = l.length ? `${v ? `<button type="button" data-v="">← ${tr('Tous les voyages')}</button>` : ''}${l.slice(0, nL).map((x) => `<button type="button" data-v="${esc(x.id)}" aria-pressed="${x.id === choisi}"><strong><bdi>${esc(x.origine)} → ${esc(x.destination)}</bdi></strong><small><bdi>${fmtDate(x.date)}</bdi>${kmDe(x) ? ` · <bdi>${kmDe(x)} km</bdi>` : ''}</small></button>`).join('')}`
       : `<p class="aide sans">${tr('Aucun voyage sur cette période.')}</p>${peutModifier('voyages') ? `<button type="button" class="ajout" data-action="aller" data-vers="voyages" data-faire="commencer">${tr('Commencer un voyage')}</button>` : ''}`;
+    if (l.length > nL) suiteInfinie($('.carte-liste', zone), l.length - nL, () => { nL += PAQUET; carte.rafraichir(); });
     $('.carte-lien', zone).innerHTML = v ? bouton(v) : '';
     if (trace === dessin) return;
     dessin = trace; lancer(zone, v ? [v] : l, kmDe, h);
   },
   rendre(el) {
-    zone = el; choisi = ''; dessin = ''; lienCarte(h)();
+    zone = el; choisi = ''; dessin = ''; nL = PAQUET; lienCarte(h)();
     el.innerHTML = `<div class="section-head"><h2>${tr('Carte des voyages')}</h2><select class="input carte-periode" aria-label="${tr('Période')}">${PERIODES.map(([k, l]) => `<option value="${k}" ${k === periode ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></div>
       <div class="carte-page"><div><div class="carte" role="region" aria-label="${tr('Carte des voyages')}"></div><p class="carte-etat aide sans" role="status">${tr('Chargement de la carte…')}</p><div class="carte-lien"></div>${NOTE()}</div><div class="carte-liste"></div></div>`;
     $('.carte-periode', el).onchange = (e) => { periode = e.target.value; choisi = ''; carte.rafraichir(); };

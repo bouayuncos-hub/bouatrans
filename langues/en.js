@@ -1,5 +1,9 @@
 /* BOUA Trans — Traductions : anglais. À gauche le texte français d'origine, à droite la traduction. */
 export default {
+  "Les éléments supprimés restent ici 15 jours, puis disparaissent.": "Deleted items stay here for 15 days, then disappear.",
+  "Les documents, fichiers, photos, vidéos, factures et DeCA de plus de 3 mois y arrivent tout seuls.": "Documents, files, photos, videos, invoices and DeCA older than 3 months arrive here automatically.",
+  "Conservation 3 mois": "3-month retention",
+  "Conservation : 3 mois, puis corbeille 15 jours, puis effacement.": "Retention: 3 months, then trash for 15 days, then deletion.",
   "Reçu par partage": "Received by sharing",
   "Vérifiez puis enregistrez : tout sera rangé dans Documents.": "Check then save: everything goes into Documents.",
   "Titre (facultatif, sinon le nom de chaque fichier)": "Title (optional, otherwise each file name)",

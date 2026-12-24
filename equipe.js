@@ -72,24 +72,25 @@ export const equipe = {
 
 // Les anciens modules gardent leur nom dans l'historique et la corbeille, mais ne se restaurent plus
 const ANCIENS = [['clients', 'Clients'], ['catalogue', 'Catalogue et stock'], ['contrats', 'Contrats'], ['courriers', 'Courriers'], ['projets', 'Projets'], ['taches', 'Tâches'], ['conges', 'Congés'], ['employes', 'Employés'], ['notes', 'Notes']];
-const LIB = Object.fromEntries([...MODULES_DROITS, ...ANCIENS, ['entreprise', 'Mon entreprise']]);
-let zoneC = null;
+const LIB = Object.fromEntries([...MODULES_DROITS, ...ANCIENS, ['entreprise', 'Mon entreprise'], ['conservation', 'Conservation 3 mois']]);
+let zoneC = null; let nC = PAQUET;
 export const corbeille = {
   titre: 'Corbeille',
   rafraichir() {
     if (!zoneC?.isConnected) return;
     const l = [...donnees.corbeille].sort((a, b) => b.date.localeCompare(a.date));
     $('#corb-vider', zoneC).disabled = !l.length;
-    $('#corb-liste', zoneC).innerHTML = table(l, [
+    $('#corb-liste', zoneC).innerHTML = table(l.slice(0, nC), [
       { label: 'Élément', render: (r) => `<strong>${esc(r.titre || '—')}</strong>` }, { label: 'Module', render: (r) => esc(tr(LIB[r.col] || r.col)) },
       { label: 'Supprimé le', render: (r) => fmtDate(r.date.slice(0, 10)) }, { label: 'Par', render: (r) => esc(r.par) },
       { label: 'Actions', render: (r) => `<div class="actions">${ANCIENS.some((x) => x[0] === r.col) ? '' : bouton('restaurer', r.id, '♻️', 'Restaurer')}${bouton('detruire', r.id, '🗑️', 'Supprimer définitivement', 'danger')}</div>` }
     ], 'La corbeille est vide.');
+    suiteInfinie($('#corb-liste', zoneC), l.length - Math.min(nC, l.length), () => { nC += PAQUET; corbeille.rafraichir(); });
   },
   rendre(el) {
-    zoneC = el;
+    zoneC = el; nC = PAQUET;
     el.innerHTML = `<div class="section-head"><h2>🗑️ ${tr('Corbeille')}</h2><button type="button" class="btn-danger btn-sm" id="corb-vider" data-do="vider">${tr('Vider la corbeille')}</button></div>
-      <p class="aide sans">${tr('Les éléments supprimés restent ici 30 jours, puis disparaissent.')}</p><div id="corb-liste"></div>`;
+      <p class="aide sans">${tr('Les éléments supprimés restent ici 15 jours, puis disparaissent.')} ${tr('Les documents, fichiers, photos, vidéos, factures et DeCA de plus de 3 mois y arrivent tout seuls.')}</p><div id="corb-liste"></div>`;
     el.onclick = (e) => {
       const b = e.target.closest('[data-do]'); if (!b) return;
       const c = donnees.corbeille.find((x) => x.id === b.dataset.id);
