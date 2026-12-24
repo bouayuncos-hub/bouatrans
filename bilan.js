@@ -1,7 +1,7 @@
 /* BOUA Trans — Bilan du mois en PDF, à remettre au gestor (espagnol ou français) */
 import { tr } from './langue.js';
 import { $, esc, today, nombre, arrondi, openModal, closeModal, telecharger, versDate } from './outils.js';
-import { donnees, peutVoir } from '../cloud.js';
+import { donnees, peutVoir } from './cloud.js';
 import { totaux } from './document.js';
 import { kmVoyage, dureeVoyage } from './voyages.js';
 import { coutDe, calcul } from './couts.js';

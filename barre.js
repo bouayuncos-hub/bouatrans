@@ -1,7 +1,7 @@
 /* BOUA Trans — Recherche globale et notifications */
 import { tr } from './langue.js';
 import { $, esc, fmtDate, fmtMoney, today, plusJours, openModal, closeModal } from './outils.js';
-import { donnees, peutVoir } from '../cloud.js';
+import { donnees, peutVoir } from './cloud.js';
 import { echeancesVehicule } from './ressources.js';
 import { factureEnRetard, totaux } from './factures.js';
 

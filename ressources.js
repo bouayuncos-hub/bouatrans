@@ -1,7 +1,7 @@
 /* BOUA Trans — Véhicules */
 import { tr } from './langue.js';
 import { esc, fmtDate, fmtMoney, today, plusJours, nombre, arrondi, badge, bouton, table, openModal } from './outils.js';
-import { donnees } from '../cloud.js';
+import { donnees } from './cloud.js';
 import { creerModule } from './crud.js';
 
 const alpha = (a, b) => String(a.nom || '').localeCompare(String(b.nom || ''), 'fr');

@@ -20,7 +20,7 @@ document.documentElement.dir = rtl ? 'rtl' : 'ltr';
 
 let dico = {};
 if (langue !== 'fr') {
-  try { dico = (await import(`../langues/${langue}.js`)).default; } catch (e) { console.warn('[Langue]', e); }
+  try { dico = (await import(`./langues/${langue}.js`)).default; } catch (e) { console.warn('[Langue]', e); }
 }
 
 export const manquants = new Set(); // utile pour vérifier les traductions

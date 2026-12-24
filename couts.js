@@ -2,7 +2,7 @@
    Rangé à part des voyages (collection « couts ») : un chauffeur voit ses voyages, pas les prix. */
 import { tr } from './langue.js';
 import { $, esc, fmtMoney, nombre, arrondi, toast } from './outils.js';
-import { donnees, enregistrer } from '../cloud.js';
+import { donnees, enregistrer } from './cloud.js';
 import { formulaire } from './crud.js';
 import { consommation } from './carburant.js';
 

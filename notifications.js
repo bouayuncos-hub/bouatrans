@@ -3,7 +3,7 @@
    2. site fermé : envoyées chaque matin par api/rappels.js (il faut la clé de service dans Vercel). */
 import { tr, langue } from './langue.js';
 import { $, today, toast } from './outils.js';
-import { noterAppareil, oublierAppareil, jetonConnexion } from '../cloud.js';
+import { noterAppareil, oublierAppareil, jetonConnexion } from './cloud.js';
 
 const possible = () => 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window;
 const lire = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -44,7 +44,7 @@ export async function rappelDuJour(alertes) {
   if ( !alertes.length || lire('boua_notif_jour') === today()) return;
   ecrire('boua_notif_jour', today());
   const reg = await navigator.serviceWorker.ready;
-  await reg.showNotification('BOUA Trans', { body: alertes.map((a) => `• ${a.texte}`).join('\n'), icon: '/icones/logo-192.png', badge: '/icones/favicon-48.png', tag: 'boua-jour', data: { url: `/#/${alertes[0].m}` } });
+  await reg.showNotification('BOUA Trans', { body: alertes.map((a) => `• ${a.texte}`).join('\n'), icon: '/logo-192.png', badge: '/favicon-48.png', tag: 'boua-jour', data: { url: `/#/${alertes[0].m}` } });
 }
 export const sectionHtml = () => `<section class="bloc" id="notif"><h2>${tr('Notifications')}</h2><p class="aide">${tr('Soyez prévenu pour l’ITV, l’assurance, les factures en retard, les documents qui expirent et les rendez-vous.')}</p><div id="notif-zone"></div></section>`;
 export function brancher(el) {
@@ -71,7 +71,7 @@ export function brancher(el) {
       const r = await fetch('/api/rappels', { method: 'POST', headers: { Authorization: `Bearer ${await jetonConnexion()}` } }).catch(() => null);
       if (r?.ok) toast('Essai envoyé. La notification arrive dans quelques secondes.', 'success', 6000);
       else {
-        await (await navigator.serviceWorker.ready).showNotification('BOUA Trans', { body: tr('Essai réussi sur cet appareil.'), icon: '/icones/logo-192.png', tag: 'boua-essai' });
+        await (await navigator.serviceWorker.ready).showNotification('BOUA Trans', { body: tr('Essai réussi sur cet appareil.'), icon: '/logo-192.png', tag: 'boua-essai' });
         toast(r?.status === 503 ? 'Marche à l’ouverture du site. La clé de service manque encore dans Vercel.' : 'L’envoi à distance ne répond pas. Désactivez puis réactivez les notifications.', '', 8000);
       }
       b.disabled = false;

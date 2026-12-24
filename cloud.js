@@ -20,8 +20,8 @@ import {
 import {
   getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
-import { firebaseConfig } from './modules/config.js';
-import { newId } from './modules/outils.js';
+import { firebaseConfig } from './config.js';
+import { newId } from './outils.js';
 
 const app = initializeApp(firebaseConfig);
 const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });

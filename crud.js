@@ -2,7 +2,7 @@
 import { tr } from './langue.js';
 import { $, esc, openModal, closeModal, toast, table, bouton, exportCSV, nombre } from './outils.js';
 import { scannerVersChamp } from './scanner.js';
-import { donnees, enregistrer, mettreCorbeille, peutModifier, envoyerFichier, supprimerFichier, urlFichier } from '../cloud.js';
+import { donnees, enregistrer, mettreCorbeille, peutModifier, envoyerFichier, supprimerFichier, urlFichier } from './cloud.js';
 
 // Le bouton « Scanner » d'un champ fichier remplit ce champ avec le document scanné
 document.addEventListener('click', (e) => {

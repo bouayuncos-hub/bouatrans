@@ -1,7 +1,7 @@
 /* BOUA Trans — Voyages : départ, arrivée, heures et kilomètres */
 import { tr } from './langue.js';
 import { esc, fmtDate, fmtMoney, today, nombre, badge, bouton, toast } from './outils.js';
-import { donnees, enregistrer, majKm, peutModifier, peutVoir } from '../cloud.js';
+import { donnees, enregistrer, majKm, peutModifier, peutVoir } from './cloud.js';
 import { creerModule, formulaire, ouvrirFichier } from './crud.js';
 import { personnes } from './travail.js';
 import { editerDeca, chargeurs } from './deca.js';

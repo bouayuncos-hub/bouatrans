@@ -1,7 +1,7 @@
 /* BOUA Trans — Équipe (comptes employés), corbeille et historique : réservés au propriétaire */
 import { tr, locale } from './langue.js';
 import { $, $$, esc, fmtDate, badge, bouton, table, toast, openModal, closeModal } from './outils.js';
-import { donnees, inviter, annulerInvitation, modifierMembre, retirerMembre, restaurer, viderCorbeille, lireJournal } from '../cloud.js';
+import { donnees, inviter, annulerInvitation, modifierMembre, retirerMembre, restaurer, viderCorbeille, lireJournal } from './cloud.js';
 import { partagerLien } from './liens.js';
 import { suiteInfinie, PAQUET } from './crud.js';
 

@@ -1,11 +1,11 @@
 /* BOUA Trans — Paramètres : entreprise, apparence, mot de passe, sauvegarde */
 import { tr } from './langue.js';
 import { $, $$, esc, today, toast, telecharger, newId } from './outils.js';
-import { donnees, LISTES, enregistrer, enregistrerEntreprise, changerMotDePasse, messageErreur, utilisateur } from '../cloud.js';
+import { donnees, LISTES, enregistrer, enregistrerEntreprise, changerMotDePasse, messageErreur, utilisateur } from './cloud.js';
 import { champHtml, lireFormulaire } from './crud.js';
 import { logoHtml } from './document.js';
 import { sectionHtml, brancher } from './notifications.js';
-import { estProprietaire, quitterEquipe, nomEmploye, fermerAnciensLiens } from '../cloud.js';
+import { estProprietaire, quitterEquipe, nomEmploye, fermerAnciensLiens } from './cloud.js';
 
 const champs = [
   { n: 'nom', l: 'Nom de l’entreprise', req: true, large: true },
@@ -119,7 +119,7 @@ export const parametres = {
     el.onclick = async (e) => {
       const a = e.target.closest('[data-do]')?.dataset.do;
       if (a === 'exporter') exporter();
-      if (a === 'logoBoua') { try { const logo = await reduireLogo(await (await fetch('/icones/logo-512.png')).blob()); enregistrerEntreprise({ ...donnees.entreprise, logo }); $('#logo-vue', el).innerHTML = logoHtml(logo); toast('Logo enregistré', 'success'); } catch { toast('Connexion internet indisponible.', 'error'); } }
+      if (a === 'logoBoua') { try { const logo = await reduireLogo(await (await fetch('/logo-512.png')).blob()); enregistrerEntreprise({ ...donnees.entreprise, logo }); $('#logo-vue', el).innerHTML = logoHtml(logo); toast('Logo enregistré', 'success'); } catch { toast('Connexion internet indisponible.', 'error'); } }
       if (a === 'fermerLiens') { if (!confirm(tr('Fermer tous les anciens espaces clients et les contrats en attente de signature ?'))) return; try { const n = await fermerAnciensLiens(); toast(tr('{n} lien(s) fermé(s)', { n }), 'success'); } catch (x) { console.error(x); toast(x.code ? 'Firebase refuse : publiez les nouvelles règles (firestore.rules).' : x.message, 'error'); } }
       if (a === 'logoNon') { enregistrerEntreprise({ ...donnees.entreprise, logo: '' }); $('#logo-vue', el).innerHTML = ''; }
       if (a === 'quitter' && confirm(tr('Quitter cette équipe ? Il faudra une nouvelle invitation pour revenir.'))) quitterEquipe().then(() => location.replace('/'));

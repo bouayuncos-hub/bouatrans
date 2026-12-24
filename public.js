@@ -1,9 +1,9 @@
 /* BOUA Trans — Page publique de l'entreprise et demandes des visiteurs */
 import { tr } from './langue.js';
 import { $, esc, lignesHtml, fmtDate, badge, bouton, openModal, closeModal, toast, imprimer } from './outils.js';
-import { donnees, enregistrerPage, repondreDemande, supprimerDemande, enregistrer, peutModifier } from '../cloud.js';
+import { donnees, enregistrerPage, repondreDemande, supprimerDemande, enregistrer, peutModifier } from './cloud.js';
 import { creerModule, champHtml, lireFormulaire } from './crud.js';
-import qrcode from '../vendor/qrcode.js';
+import qrcode from './vendor/qrcode.js';
 
 export const adressePage = (slug) => `${location.origin}/p/${slug}`;
 const versSlug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);

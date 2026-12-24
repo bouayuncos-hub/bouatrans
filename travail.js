@@ -1,7 +1,7 @@
 /* BOUA Trans — Pointage des heures */
 import { tr } from './langue.js';
 import { $, esc, fmtDate, today, toast } from './outils.js';
-import { donnees, enregistrer, estProprietaire, nomEmploye } from '../cloud.js';
+import { donnees, enregistrer, estProprietaire, nomEmploye } from './cloud.js';
 import { creerModule } from './crud.js';
 
 /* ---------- Pointage ---------- */

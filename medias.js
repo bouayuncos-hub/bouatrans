@@ -1,7 +1,7 @@
 /* BOUA Trans — Documents, photos et vidéos (avec la caméra de l'appareil) */
 import { tr } from './langue.js';
 import { $, $$, esc, fmtDate, fmtTaille, today, newId, badge, bouton, openModal, closeModal, toast } from './outils.js';
-import { enregistrer, mettreCorbeille, envoyerFichier, urlFichier, donnees, publierMedia, retirerMedia as retirer } from '../cloud.js';
+import { enregistrer, mettreCorbeille, envoyerFichier, urlFichier, donnees, publierMedia, retirerMedia as retirer } from './cloud.js';
 import { creerModule, ouvrirFichier } from './crud.js';
 import { scanner } from './scanner.js';
 import { analyser, RESEAUX, vignette, lecteurHtml } from './reseaux.js';

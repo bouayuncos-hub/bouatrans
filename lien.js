@@ -2,10 +2,10 @@
    /s/…  lire et signer un contrat ou un devis      /c/…  espace client (devis et factures) */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getFirestore, collection, doc, getDoc, getDocs, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js';
-import { tr, traduirePage } from './modules/langue.js';
-import { $, esc, lignesHtml, fmtDate, fmtMoney, setDevise, badge, today, arrondi, table, bouton, apercu, imprimer, openModal, closeModal } from './modules/outils.js';
-import { firebaseConfig } from './modules/config.js';
-import { documentHtml, totaux, logoHtml, imageSure } from './modules/document.js';
+import { tr, traduirePage } from './langue.js';
+import { $, esc, lignesHtml, fmtDate, fmtMoney, setDevise, badge, today, arrondi, table, bouton, apercu, imprimer, openModal, closeModal } from './outils.js';
+import { firebaseConfig } from './config.js';
+import { documentHtml, totaux, logoHtml, imageSure } from './document.js';
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const zone = $('#pp');

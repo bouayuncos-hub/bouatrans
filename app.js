@@ -2,8 +2,8 @@
    BOUA Trans v12 — Démarrage, navigation, connexion, installation
    Les modules sont dans le dossier /modules (un fichier par domaine).
    ========================================================= */
-import { tr, traduirePage } from './modules/langue.js';
-import { $, $$, openModal, toast, closeModal, modaleOuverte, setDevise } from './modules/outils.js';
+import { tr, traduirePage } from './langue.js';
+import { $, $$, openModal, toast, closeModal, modaleOuverte, setDevise } from './outils.js';
 
 let cloud = null;
 let modules = null;
@@ -197,10 +197,10 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
 const chargement = (async () => {
   try {
     const [c, gestion, fact, med, tab, par, travail, pub, bar, res, equ, syn, voy, dec, car, not, crt] = await Promise.all([
-      import('./cloud.js'), import('./modules/gestion.js'), import('./modules/factures.js'), import('./modules/medias.js'),
-      import('./modules/tableau.js'), import('./modules/parametres.js'),
-      import('./modules/travail.js'), import('./modules/public.js'), import('./modules/barre.js'),
-      import('./modules/ressources.js'), import('./modules/equipe.js'), import('./modules/synchro.js'), import('./modules/voyages.js'), import('./modules/deca.js'), import('./modules/carburant.js'), import('./modules/notifications.js'), import('./modules/carte.js')
+      import('./cloud.js'), import('./gestion.js'), import('./factures.js'), import('./medias.js'),
+      import('./tableau.js'), import('./parametres.js'),
+      import('./travail.js'), import('./public.js'), import('./barre.js'),
+      import('./ressources.js'), import('./equipe.js'), import('./synchro.js'), import('./voyages.js'), import('./deca.js'), import('./carburant.js'), import('./notifications.js'), import('./carte.js')
     ]);
     cloud = c;
     barre = bar; tableau = tab; notif = not;

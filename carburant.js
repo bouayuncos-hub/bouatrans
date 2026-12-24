@@ -1,7 +1,7 @@
 /* BOUA Trans — Carburant : pleins, ticket scanné, consommation par véhicule */
 import { tr } from './langue.js';
 import { esc, fmtDate, fmtMoney, today, nombre, arrondi, badge, bouton } from './outils.js';
-import { donnees, enregistrer, mettreCorbeille, majKm, peutModifier, peutVoir, estProprietaire, nomEmploye, utilisateur } from '../cloud.js';
+import { donnees, enregistrer, mettreCorbeille, majKm, peutModifier, peutVoir, estProprietaire, nomEmploye, utilisateur } from './cloud.js';
 import { creerModule, ouvrirFichier } from './crud.js';
 
 const vehicule = (id) => donnees.vehicules.find((x) => x.id === id);

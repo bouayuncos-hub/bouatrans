@@ -1,10 +1,10 @@
 /* BOUA Trans — Fonctionnement hors ligne.
    Réseau d'abord (toujours la dernière version), cache en secours.
    Changez le numéro si vous ajoutez des fichiers à la liste. */
-const CACHE = 'bouatrans-v13';
+const CACHE = 'bouatrans-v14';
 const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
-const LOCAL = ['/', '/tailwind.css', '/style.css', '/app.js', '/cloud.js', '/vendor/qrcode.js', '/langues/es.js', '/langues/ar.js', '/langues/en.js', '/manifest.json', '/favicon.ico', '/icon.svg', '/icones/menu.svg', '/polices/archivo.woff2', '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css', '/donnees-carte/villes.json', '/donnees-carte/pays.json', '/icones/logo-192.png', '/icones/logo-complet.webp',
-  ...['document', 'creneaux', 'liens', 'ressources', 'equipe', 'synchro', 'langue', 'config', 'travail', 'voyages', 'deca', 'pdf', 'reseaux', 'scanner', 'carburant', 'couts', 'carte', 'bilan', 'notifications', 'public', 'barre', 'outils', 'crud', 'gestion', 'factures', 'medias', 'tableau', 'parametres'].map((m) => `/modules/${m}.js`)];
+const LOCAL = ['/', '/tailwind.css', '/style.css', '/app.js', '/cloud.js', '/vendor/qrcode.js', '/langues/es.js', '/langues/ar.js', '/langues/en.js', '/manifest.json', '/favicon.ico', '/icon.svg', '/menu.svg', '/polices/archivo.woff2', '/leaflet/leaflet.js', '/leaflet/leaflet.css', '/donnees-carte/villes.js', '/donnees-carte/pays.js', '/logo-192.png', '/logo-complet.webp',
+  ...['document', 'creneaux', 'liens', 'ressources', 'equipe', 'synchro', 'langue', 'config', 'travail', 'voyages', 'deca', 'pdf', 'reseaux', 'scanner', 'carburant', 'couts', 'carte', 'bilan', 'notifications', 'public', 'barre', 'outils', 'crud', 'gestion', 'factures', 'medias', 'tableau', 'parametres'].map((m) => `/${m}.js`)];
 const FIREBASE = ['app', 'auth', 'firestore', 'storage'].map((m) => `${FB}firebase-${m}.js`);
 
 self.addEventListener('install', (e) => {
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (e) => {
 /* ---------- Notifications envoyées par api/rappels.js ---------- */
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data.json(); } catch { /* message vide */ }
-  e.waitUntil(self.registration.showNotification(d.titre || 'BOUA Trans', { body: d.texte || '', icon: '/icones/logo-192.png', badge: '/icones/favicon-48.png', tag: d.tag || 'boua', data: { url: d.url || '/' } }));
+  e.waitUntil(self.registration.showNotification(d.titre || 'BOUA Trans', { body: d.texte || '', icon: '/logo-192.png', badge: '/favicon-48.png', tag: d.tag || 'boua', data: { url: d.url || '/' } }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

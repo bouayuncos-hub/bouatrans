@@ -3,7 +3,7 @@
    puis la facture ne change plus : pour l'annuler, on crée une facture rectificative. */
 import { tr, langue } from './langue.js';
 import { $, $$, esc, lignesHtml, fmtDate, fmtMoney, today, plusJours, nombre, arrondi, badge, bouton, openModal, closeModal, toast, apercu } from './outils.js';
-import { donnees, enregistrer, peutModifier, demanderSignature, retirerSignature, lienSignature } from '../cloud.js';
+import { donnees, enregistrer, peutModifier, demanderSignature, retirerSignature, lienSignature } from './cloud.js';
 import { partagerLien } from './liens.js';
 import { creerModule, champHtml, lireFormulaire } from './crud.js';
 import { totaux, documentHtml } from './document.js';

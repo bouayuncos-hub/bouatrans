@@ -3,7 +3,7 @@
    Le fond détaillé vient d'OpenStreetMap ; s'il ne répond pas, un fond simple (donnees-carte/pays.json) le remplace. */
 import { tr } from './langue.js';
 import { $, esc, fmtDate, nombre, today, plusJours, openModal } from './outils.js';
-import { donnees, peutModifier } from '../cloud.js';
+import { donnees, peutModifier } from './cloud.js';
 
 const cle = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 /* ---------- Trouver une ville ---------- */
@@ -14,7 +14,7 @@ const AUTRES = { barcelone: 'barcelona', saragosse: 'zaragoza', valence: 'valenc
 let demande = null;
 const chargerVilles = () => (demande ||= lireVilles().catch((e) => { demande = null; throw e; }));
 async function lireVilles() {
-  const r = await fetch('/donnees-carte/villes.json'); if (!r.ok) throw new Error(`villes ${r.status}`);
+  const r = await fetch('/donnees-carte/villes.js'); if (!r.ok) throw new Error(`villes ${r.status}`);
   const m = new Map();
   for (const [p, l] of Object.entries(await r.json())) for (const x of l.split(';')) {
     const [n, a, b, h] = x.split('|'); const v = [p, Number(a), Number(b), Number(h) * (p === 'ES' ? 8 : 1)];
@@ -59,8 +59,8 @@ let pret = null;
 function charger() {
   pret ||= new Promise((ok, ko) => {
     const rate = () => { pret = null; ko(new Error('leaflet')); };
-    const c = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/vendor/leaflet/leaflet.css' });
-    const s = Object.assign(document.createElement('script'), { src: '/vendor/leaflet/leaflet.js' });
+    const c = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/leaflet/leaflet.css' });
+    const s = Object.assign(document.createElement('script'), { src: '/leaflet/leaflet.js' });
     const css = new Promise((r) => { c.onload = r; c.onerror = r; });
     s.onload = () => css.then(() => (window.L ? ok(window.L) : rate())); s.onerror = rate;
     document.head.append(c, s);
@@ -81,7 +81,7 @@ async function dessiner(boite, etat, voyages, km, h) {
   const fond = async () => {
     if (secours || recues || h.c !== carte) return; secours = true;
     try {
-      const p = await (await fetch('/donnees-carte/pays.json')).json(); if (h.c !== carte) return;
+      const p = await (await fetch('/donnees-carte/pays.js')).json(); if (h.c !== carte) return;
       tuiles.remove(); L.polygon(p.map((x) => [x]), { color: '#8fa8c0', weight: 1, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(carte).bringToBack();
     } catch (e) { console.warn(e); }
   };

@@ -1,13 +1,13 @@
 /* BOUA Trans — Tableau de bord */
 import { tr, locale } from './langue.js';
 import { $, $$, esc, fmtMoney, fmtDate, today, isoDate, arrondi, nombre, table } from './outils.js';
-import { donnees, peutVoir, peutModifier, estProprietaire, utilisateur, nomEmploye } from '../cloud.js';
+import { donnees, peutVoir, peutModifier, estProprietaire, utilisateur, nomEmploye } from './cloud.js';
 import { totaux, factureEnRetard } from './factures.js';
 import { kmVoyage } from './voyages.js';
 import { alertes } from './barre.js';
 import { ouvrirBilan, peutBilan } from './bilan.js';
 
-const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="/icones/menu.svg#${n}"></use></svg>`;
+const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="/menu.svg#${n}"></use></svg>`;
 const RAPIDES = [['voyages', 'commencer', 'route', 'Commencer un voyage'], ['carburant', 'scanTicket', 'scan-line', 'Scanner un ticket'], ['carburant', 'ajouter', 'fuel', 'Plein de carburant'], ['deca', 'ajouter', 'file-check-2', 'Nouveau DeCA'],
   ['factures', 'facture', 'receipt-text', 'Nouvelle facture'], ['depenses', 'ajouter', 'wallet', 'Nouvelle dépense'], ['documents', 'scanDoc', 'file-text', 'Scanner un document'], ['medias', 'camera', 'camera', 'Photo ou vidéo'], ['pointages', '', 'timer', 'Pointer mes heures']];
 export const rapidesHtml = () => `<div class="rapides">${RAPIDES.filter((x) => peutModifier(x[0]))

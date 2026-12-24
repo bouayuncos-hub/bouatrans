@@ -1,15 +1,15 @@
 /* BOUA Trans — Page publique d'une entreprise (visiteurs, sans compte) */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js';
-import { tr, traduirePage } from './modules/langue.js';
-import { $, $$, esc, lignesHtml, fmtDate, badge, today, openModal, closeModal } from './modules/outils.js';
-import { firebaseConfig } from './modules/config.js';
-import { analyser, vignette, lecteurHtml } from './modules/reseaux.js';
-import { heuresDuJour, joursOuverts, idCreneau } from './modules/creneaux.js';
+import { tr, traduirePage } from './langue.js';
+import { $, $$, esc, lignesHtml, fmtDate, badge, today, openModal, closeModal } from './outils.js';
+import { firebaseConfig } from './config.js';
+import { analyser, vignette, lecteurHtml } from './reseaux.js';
+import { heuresDuJour, joursOuverts, idCreneau } from './creneaux.js';
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const zone = $('#pp');
-const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="/icones/menu.svg#${n}"></use></svg>`;
+const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="/menu.svg#${n}"></use></svg>`;
 const imageSure = (u) => (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '') ? u : '');
 const slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').toLowerCase();
 const TYPES = [['contact', 'Question'], ['devis', 'Demande de devis'], ['rdv', 'Rendez-vous'], ['reclamation', 'Réclamation']];

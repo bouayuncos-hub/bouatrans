@@ -1,7 +1,7 @@
 /* BOUA Trans — Dépenses et agenda */
 import { tr, locale } from './langue.js';
 import { esc, fmtDate, fmtMoney, today, isoDate, versDate, badge, bouton, table } from './outils.js';
-import { donnees } from '../cloud.js';
+import { donnees } from './cloud.js';
 import { creerModule, ouvrirFichier } from './crud.js';
 
 const alpha = (k) => (a, b) => String(a[k] || '').localeCompare(String(b[k] || ''), 'fr');

@@ -4,11 +4,11 @@
    Le document est en espagnol, car il est destiné aux agents de contrôle espagnols. */
 import { tr } from './langue.js';
 import { $, $$, esc, fmtDate, today, badge, bouton, openModal, closeModal, toast, telecharger } from './outils.js';
-import { donnees, enregistrer, codeSecret, lienDeca, publierDeca, peutModifier } from '../cloud.js';
+import { donnees, enregistrer, codeSecret, lienDeca, publierDeca, peutModifier } from './cloud.js';
 import { creerModule, champHtml, lireFormulaire, formulaire, ouvrirFichier } from './crud.js';
 import { partagerLien } from './liens.js';
 import { Pdf, imprimable } from './pdf.js';
-import qrcode from '../vendor/qrcode.js';
+import qrcode from './vendor/qrcode.js';
 
 // L'adresse est figée à l'émission : le QR déjà imprimé reste valable
 const adresse = (d) => d.url || lienDeca(d.code);

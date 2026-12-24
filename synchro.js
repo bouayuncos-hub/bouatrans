@@ -1,5 +1,5 @@
 /* BOUA Trans — Liaisons automatiques entre modules */
-import { donnees, estCharge, peutModifier, estProprietaire, enregistrer, bloquerCreneau, libererCreneau, purgerCorbeille } from '../cloud.js';
+import { donnees, estCharge, peutModifier, estProprietaire, enregistrer, bloquerCreneau, libererCreneau, purgerCorbeille } from './cloud.js';
 import { today } from './outils.js';
 import { creneauxOccupes } from './creneaux.js';
 
