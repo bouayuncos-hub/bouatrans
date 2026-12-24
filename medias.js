@@ -7,7 +7,7 @@ import { scanner } from './scanner.js';
 import { analyser, RESEAUX, vignette, lecteurHtml } from './reseaux.js';
 
 /* ---------- Documents ---------- */
-const CATS = ['Contrat', 'Facture', 'Justificatif', 'Feuille de route', 'Ticket', 'DeCA', 'Véhicule', 'Assurance', 'Personnel', 'Administration', 'Autre'].map((c) => [c, c]);
+export const CATS = ['Contrat', 'Facture', 'Justificatif', 'Feuille de route', 'Ticket', 'DeCA', 'Véhicule', 'Assurance', 'Personnel', 'Administration', 'Autre'].map((c) => [c, c]);
 // Un scan s'appelle « scan-… » ; on les retrouve dans tous les modules, sans copier les fichiers
 const estScan = (f) => !!f && /^scan-/.test(f.nom || '');
 const SOURCES_SCANS = [['documents', 'fichier', 'Documents', (r) => r.titre], ['depenses', 'justificatif', 'Dépenses', (r) => r.libelle], ['carburant', 'ticket', 'Carburant', (r) => `${r.litres} L ${r.station || ''}`],
@@ -47,7 +47,7 @@ export const documents = creerModule({
 });
 
 // Plusieurs fichiers d'un coup : un document par fichier, rangé tout seul dans la bonne catégorie
-function categorieDe(f) {
+export function categorieDe(f) {
   const n = f.name.toLowerCase();
   if (/factur|invoice|fac-/.test(n)) return 'Facture'; if (/deca/.test(n)) return 'DeCA'; if (/ticket|recibo/.test(n)) return 'Ticket';
   if (/albar|cmr|hoja|feuille|ruta/.test(n)) return 'Feuille de route'; if (/contrat|contrato/.test(n)) return 'Contrat'; if (/seguro|assur/.test(n)) return 'Assurance';

@@ -1,5 +1,16 @@
 /* BOUA Trans — Traductions : arabe. À gauche le texte français d'origine, à droite la traduction. */
 export default {
+  "Reçu par partage": "تم الاستلام عبر المشاركة",
+  "Vérifiez puis enregistrez : tout sera rangé dans Documents.": "تحقق ثم احفظ: سيُرتّب كل شيء في المستندات.",
+  "Titre (facultatif, sinon le nom de chaque fichier)": "العنوان (اختياري، وإلا اسم كل ملف)",
+  "Automatique": "تلقائي",
+  "Message / notes": "الرسالة / ملاحظات",
+  "Ne pas garder": "عدم الحفظ",
+  "Enregistrer dans Documents": "حفظ في المستندات",
+  "Partage ignoré": "تم تجاهل المشاركة",
+  "Rien à enregistrer.": "لا شيء للحفظ.",
+  "Réessayer": "إعادة المحاولة",
+  "{n} élément(s) rangé(s) dans Documents.": "تم حفظ {n} عنصر(عناصر) في المستندات.",
   "Fichier": "ملف",
   "Prêt": "جاهز",
   "Fichier actuel": "الملف الحالي",

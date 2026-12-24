@@ -1,5 +1,16 @@
 /* BOUA Trans — Traductions : espagnol. À gauche le texte français d'origine, à droite la traduction. */
 export default {
+  "Reçu par partage": "Recibido por compartir",
+  "Vérifiez puis enregistrez : tout sera rangé dans Documents.": "Compruebe y guarde: todo se ordenará en Documentos.",
+  "Titre (facultatif, sinon le nom de chaque fichier)": "Título (opcional, si no, el nombre de cada archivo)",
+  "Automatique": "Automática",
+  "Message / notes": "Mensaje / notas",
+  "Ne pas garder": "No guardar",
+  "Enregistrer dans Documents": "Guardar en Documentos",
+  "Partage ignoré": "Compartido descartado",
+  "Rien à enregistrer.": "Nada que guardar.",
+  "Réessayer": "Reintentar",
+  "{n} élément(s) rangé(s) dans Documents.": "{n} elemento(s) guardado(s) en Documentos.",
   "Fichier": "Archivo",
   "Prêt": "Listo",
   "Fichier actuel": "Archivo actual",

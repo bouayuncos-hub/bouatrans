@@ -221,6 +221,9 @@ const chargement = (async () => {
         attente = requestAnimationFrame(() => { if (courant) courant.rafraichir(); majAlertes(); syn.synchroniser(); clearTimeout(rappel); rappel = setTimeout(() => notif.rappelDuJour(barre.alertes()).catch((e) => console.warn(e)), 4000); });
       });
       if (apresConnexion) { aller(...apresConnexion); apresConnexion = null; }
+      // Fichiers ou messages envoyés avec « Partager → BOUA Trans » (WhatsApp, Galerie…)
+      if (new URLSearchParams(location.search).has('partage')) history.replaceState(null, '', location.pathname + location.hash);
+      import('./partage.js').then((m) => m.recevoirPartage(aller)).catch((e) => console.warn('[Partage]', e));
     });
   } catch (e) {
     console.error('[Démarrage]', e);

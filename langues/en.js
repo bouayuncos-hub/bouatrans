@@ -1,5 +1,16 @@
 /* BOUA Trans — Traductions : anglais. À gauche le texte français d'origine, à droite la traduction. */
 export default {
+  "Reçu par partage": "Received by sharing",
+  "Vérifiez puis enregistrez : tout sera rangé dans Documents.": "Check then save: everything goes into Documents.",
+  "Titre (facultatif, sinon le nom de chaque fichier)": "Title (optional, otherwise each file name)",
+  "Automatique": "Automatic",
+  "Message / notes": "Message / notes",
+  "Ne pas garder": "Discard",
+  "Enregistrer dans Documents": "Save to Documents",
+  "Partage ignoré": "Share discarded",
+  "Rien à enregistrer.": "Nothing to save.",
+  "Réessayer": "Try again",
+  "{n} élément(s) rangé(s) dans Documents.": "{n} item(s) saved to Documents.",
   "Fichier": "File",
   "Prêt": "Ready",
   "Fichier actuel": "Current file",
