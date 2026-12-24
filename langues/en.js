@@ -1,5 +1,8 @@
 /* BOUA Trans — Traductions : anglais. À gauche le texte français d'origine, à droite la traduction. */
 export default {
+  "Entrer": "Enter",
+  "Mot de passe incorrect.": "Wrong password.",
+  "Un email pour choisir un nouveau mot de passe vient d’être envoyé à l’adresse du compte BOUA Trans. Regardez aussi les spams.": "An email to choose a new password has been sent to the BOUA Trans account address. Check your spam too.",
   "Trimestre": "Quarter",
   "Ventes hors taxe": "Sales excl. VAT",
   "TVA facturée": "VAT charged",

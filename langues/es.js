@@ -1,5 +1,8 @@
 /* BOUA Trans — Traductions : espagnol. À gauche le texte français d'origine, à droite la traduction. */
 export default {
+  "Entrer": "Entrar",
+  "Mot de passe incorrect.": "Contraseña incorrecta.",
+  "Un email pour choisir un nouveau mot de passe vient d’être envoyé à l’adresse du compte BOUA Trans. Regardez aussi les spams.": "Se ha enviado un correo para elegir una nueva contraseña a la dirección de la cuenta BOUA Trans. Revise también el spam.",
   "Trimestre": "Trimestre",
   "Ventes hors taxe": "Ventas sin IVA",
   "TVA facturée": "IVA repercutido",

@@ -86,12 +86,10 @@ function message(sel, texte, ok = false) {
   p.classList.toggle('hidden', !texte);
   p.classList.toggle('ok', ok);
 }
-function ongletAuth(inscription) {
-  $('#login-form').classList.toggle('hidden', inscription);
-  $('#register-form').classList.toggle('hidden', !inscription);
-  $('#auth-titre').textContent = tr(inscription ? 'Créer un compte' : 'Connexion');
-  message('#login-error'); message('#reg-error');
-  $(inscription ? '#reg-name' : '#login-email').focus();
+function ongletAuth() {
+  $('#auth-titre').textContent = tr('Connexion');
+  message('#login-error');
+  $('#login-password').focus();
 }
 function ouvrirAuth() { $('#auth-modal').classList.remove('hidden'); ongletAuth(false); }
 const fermerAuth = () => $('#auth-modal').classList.add('hidden');
@@ -113,24 +111,13 @@ async function soumettre(form, zone, action) {
 }
 $('#login-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  soumettre(e.target, '#login-error', () => cloud.connexion($('#login-email').value.trim(), $('#login-password').value));
-});
-$('#register-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const nom = $('#reg-name').value.trim();
-  if (!nom) return message('#reg-error', 'Le nom est obligatoire.');
-  soumettre(e.target, '#reg-error', async () => {
-    await cloud.inscription(nom, $('#reg-email').value.trim(), $('#reg-password').value);
-    $('#user-badge').textContent = '👤 ' + nom;
-  });
+  soumettre(e.target, '#login-error', () => cloud.connexion($('#login-password').value));
 });
 $('#btn-oublie').addEventListener('click', async () => {
-  const email = $('#login-email').value.trim();
-  if (!email) return message('#login-error', 'Saisissez d’abord votre email ci-dessus.');
   await chargement;
   try {
-    await cloud.motDePasseOublie(email);
-    message('#login-error', 'Si un compte existe, un email de réinitialisation vient d’être envoyé. Regardez aussi les spams.', true);
+    await cloud.motDePasseOublie();
+    message('#login-error', 'Un email pour choisir un nouveau mot de passe vient d’être envoyé à l’adresse du compte BOUA Trans. Regardez aussi les spams.', true);
   } catch (e) { message('#login-error', cloud ? cloud.messageErreur(e) : 'Connexion internet indisponible.'); }
 });
 
@@ -171,8 +158,6 @@ document.addEventListener('click', (e) => {
   if (action === 'chercher' && barre) barre.rechercheGlobale(aller);
   if (action === 'alertes' && barre) barre.voirAlertes();
   if (action === 'close-auth') fermerAuth();
-  if (action === 'vers-inscription') ongletAuth(true);
-  if (action === 'vers-connexion') ongletAuth(false);
   if (action === 'close-modal') closeModal();
   if (action === 'installer') installer();
   if (action === 'menu') menu(!$('#sidebar').classList.contains('open'));
@@ -209,7 +194,7 @@ const chargement = (async () => {
     let attente = 0; let rappel = 0;
     cloud.surConnexion(async (user) => {
       if (!user) {
-        dernierUtilisateur = null; memoire.ecrire('boua_session', null); par.appliquerTheme(false); voir('landing'); if (invitation) { ouvrirAuth(); ongletAuth(true); message('#reg-error', 'Vous êtes invité dans une équipe : créez votre compte, ou connectez-vous si vous en avez déjà un.', true); } return;
+        dernierUtilisateur = null; memoire.ecrire('boua_session', null); par.appliquerTheme(false); voir('landing'); if (invitation) ouvrirAuth(); return;
       }
       memoire.ecrire('boua_session', '1');
       fermerAuth(); voir('chargement');

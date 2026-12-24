@@ -20,7 +20,7 @@ import {
 import {
   getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
-import { firebaseConfig } from './config.js';
+import { firebaseConfig, COMPTE_EMAIL } from './config.js';
 import { newId } from './outils.js';
 
 const app = initializeApp(firebaseConfig);
@@ -402,9 +402,9 @@ export function supprimerDemande(d) {
 
 /* ---------- Comptes ---------- */
 const ERREURS = {
-  'auth/invalid-credential': 'Email ou mot de passe incorrect.',
-  'auth/wrong-password': 'Email ou mot de passe incorrect.',
-  'auth/user-not-found': 'Email ou mot de passe incorrect.',
+  'auth/invalid-credential': 'Mot de passe incorrect.',
+  'auth/wrong-password': 'Mot de passe incorrect.',
+  'auth/user-not-found': 'Mot de passe incorrect.',
   'auth/user-disabled': 'Ce compte a été désactivé.',
   'auth/invalid-email': 'Adresse email invalide.',
   'auth/email-already-in-use': 'Un compte existe déjà avec cet email.',
@@ -417,14 +417,14 @@ const ERREURS = {
 export const messageErreur = (e) => ERREURS[e && e.code] || 'Une erreur est survenue. Réessayez.';
 
 export const surConnexion = (f) => onAuthStateChanged(auth, f);
-export const connexion = (email, mdp) => signInWithEmailAndPassword(auth, email, mdp);
+export const connexion = (mdp) => signInWithEmailAndPassword(auth, COMPTE_EMAIL, mdp);
 export async function inscription(nom, email, mdp) {
   const { user } = await createUserWithEmailAndPassword(auth, email, mdp);
   await updateProfile(user, { displayName: nom }).catch(() => {});
   setDoc(doc(db, 'users', user.uid), { nom, email, role: 'admin', createdAt: serverTimestamp() }).catch(signaler);
   return user;
 }
-export const motDePasseOublie = (email) => sendPasswordResetEmail(auth, email);
+export const motDePasseOublie = () => sendPasswordResetEmail(auth, COMPTE_EMAIL);
 export async function changerMotDePasse(ancien, nouveau) {
   const u = auth.currentUser;
   await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, ancien));

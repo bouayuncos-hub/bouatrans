@@ -7,3 +7,7 @@ export const firebaseConfig = {
   messagingSenderId: '894660290152',
   appId: '1:894660290152:web:d13535721eb2f3e39abddd'
 };
+
+/* Compte unique du site : on se connecte en tapant seulement le mot de passe.
+   L'adresse n'est pas secrète ; le mot de passe n'est jamais écrit dans le code (vérifié par Firebase). */
+export const COMPTE_EMAIL = 'bouadiakite@gmail.com';

@@ -1,7 +1,7 @@
-/* BOUA Trans — Paramètres : entreprise, apparence, mot de passe, sauvegarde */
+/* BOUA Trans — Paramètres : entreprise, apparence, sauvegarde */
 import { tr } from './langue.js';
 import { $, $$, esc, today, toast, telecharger, newId } from './outils.js';
-import { donnees, LISTES, enregistrer, enregistrerEntreprise, changerMotDePasse, messageErreur, utilisateur } from './cloud.js';
+import { donnees, LISTES, enregistrer, enregistrerEntreprise, utilisateur } from './cloud.js';
 import { champHtml, lireFormulaire } from './crud.js';
 import { logoHtml } from './document.js';
 import { sectionHtml, brancher } from './notifications.js';
@@ -87,15 +87,10 @@ export const parametres = {
         <button type="button" class="btn-secondary" data-do="exporter">${tr('⬇️ Télécharger une sauvegarde')}</button>
         <label class="btn-secondary">${tr('⬆️ Restaurer')}<input type="file" id="import-json" class="visuel-cache" accept="application/json,.json"></label></div></section>
       ${estProprietaire() ? `<section class="bloc"><h2>🔒 ${tr('Anciens liens')}</h2><p class="aide">${tr('Les espaces clients et les contrats ont été retirés. Leurs anciens liens peuvent encore s’ouvrir : fermez-les ici.')}</p><button type="button" class="btn-secondary" data-do="fermerLiens">🔒 ${tr('Fermer les anciens liens')}</button></section>` : ''}
-      <section class="bloc"><h2>${tr('🔐 Mon compte')}</h2><p class="aide">${tr('Connecté avec')} ${esc(u?.email)}</p>
-        <form id="form-mdp" class="form-grid">
-          <input type="email" autocomplete="username" value="${esc(u?.email)}" hidden>
-          <div class="form-field"><label for="mdp1">${tr('Mot de passe actuel')}</label><input id="mdp1" type="password" class="input" autocomplete="current-password" required></div>
-          <div class="form-field"><label for="mdp2">${tr('Nouveau mot de passe (8 caractères min.)')}</label><input id="mdp2" type="password" class="input" autocomplete="new-password" minlength="8" required></div>
-          <div class="form-actions large"><button type="submit" class="btn-primary">${tr('Changer le mot de passe')}</button></div></form></section>`;
+`;
     if (!estProprietaire()) {
       // Un employé ne voit que l'apparence et son propre compte
-      $$('.bloc', el).filter((b) => !b.querySelector('[data-do=theme], #form-mdp, #notif-zone')).forEach((b) => b.remove());
+      $$('.bloc', el).filter((b) => !b.querySelector('[data-do=theme], #notif-zone')).forEach((b) => b.remove());
       el.insertAdjacentHTML('beforeend', `<section class="bloc"><h2>👥 ${tr('Mon équipe')}</h2><p class="aide">${esc(tr('Vous travaillez dans l’espace de {nom}.', { nom: donnees.entreprise.nom }))} (${esc(nomEmploye())})</p><button type="button" class="btn-danger" data-do="quitter">${tr('Quitter cette équipe')}</button></section>`);
     }
     brancher(el);
@@ -108,13 +103,6 @@ export const parametres = {
     };
     const sig = $('#sig', el) && signature($('#sig', el));
     if (estProprietaire()) $('#form-ent', el).onsubmit = (e) => { e.preventDefault(); enregistrerEntreprise({ ...donnees.entreprise, ...lireFormulaire(e.target, champs) }); toast('Entreprise enregistrée', 'success'); };
-    $('#form-mdp', el).onsubmit = async (e) => {
-      e.preventDefault();
-      const f = e.target; const b = $('[type=submit]', f); b.disabled = true;
-      try { await changerMotDePasse($('#mdp1', f).value, $('#mdp2', f).value); f.reset(); toast('Mot de passe changé', 'success'); }
-      catch (err) { toast(messageErreur(err), 'error'); }
-      b.disabled = false;
-    };
     if (estProprietaire()) $('#import-json', el).onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importer(f); };
     el.onclick = async (e) => {
       const a = e.target.closest('[data-do]')?.dataset.do;
