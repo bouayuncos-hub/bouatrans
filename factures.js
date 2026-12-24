@@ -3,9 +3,9 @@
    puis la facture ne change plus : pour l'annuler, on crée une facture rectificative. */
 import { tr, langue } from './langue.js';
 import { $, $$, esc, lignesHtml, fmtDate, fmtMoney, today, plusJours, nombre, arrondi, badge, bouton, openModal, closeModal, toast, apercu } from './outils.js';
-import { donnees, enregistrer, peutModifier, demanderSignature, retirerSignature, lienSignature } from './cloud.js';
+import { donnees, enregistrer, peutModifier, demanderSignature, retirerSignature, lienSignature, envoyerFichier, supprimerFichier } from './cloud.js';
 import { partagerLien } from './liens.js';
-import { creerModule, champHtml, lireFormulaire } from './crud.js';
+import { creerModule, champHtml, lireFormulaire, formulaire, ouvrirFichier } from './crud.js';
 import { totaux, documentHtml } from './document.js';
 export { totaux };
 
@@ -34,6 +34,12 @@ const champsFacture = [
   { n: 'retenue', l: 'Retenue IRPF (%)', t: 'number', min: 0, maxi: 100 },
   { n: 'langue', l: 'Langue du document', t: 'select', options: [['fr', 'Français'], ['es', 'Español'], ['ar', 'العربية'], ['en', 'English']] }
 ];
+// Pièce jointe : bon de livraison, albarán, CMR, ticket… scanné, photographié ou choisi
+const PIECE = { n: 'piece', l: 'Pièce jointe (scanner, photo ou fichier)', t: 'file', accept: 'image/*,application/pdf,.doc,.docx,.xlsx', large: true };
+function joindre(r) {
+  formulaire({ titre: `📎 ${r.numero || tr('Brouillon')} — ${r.client?.nom || ''}`, champs: [PIECE], valeur: r, dossier: 'factures',
+    surEnvoi(v) { enregistrer('factures', { ...r, piece: v.piece || r.piece || null }); toast('Pièce jointe enregistrée', 'success'); } });
+}
 // Le client s'écrit à la main ; les clients des anciennes factures sont proposés
 const CLIENT = [
   { n: 'clientNom', l: 'Client', req: true, large: true, max: 200 },
@@ -60,7 +66,8 @@ function editer(f) {
       <div class="form-grid espace">${champsFacture.map((c) => champHtml(c, v[c.n])).join('')}</div>
       <h3 class="sous-titre">${tr('Lignes (prix hors taxe)')}</h3>
       <div id="lignes">${v.lignes.map(ligneHtml).join('')}</div>
-      <div class="btn-row"><button type="button" class="btn-secondary btn-sm" data-l="ajouter">${tr('➕ Ajouter une ligne')}</button>
+      <div class="btn-row"><button type="button" class="btn-secondary btn-sm" data-l="ajouter">${tr('➕ Ajouter une ligne')}</button></div>
+      <div class="form-grid espace">${champHtml(PIECE, v.piece)}</div>
       <div class="form-field espace"><label for="f-notes">${tr('Notes (affichées sur le document)')}</label><textarea class="input" id="f-notes" name="notes" maxlength="2000">${esc(v.notes)}</textarea></div>
       <p class="resume" id="total-fac"></p>
       <p class="form-erreur hidden" role="alert"></p>
@@ -89,13 +96,20 @@ function editer(f) {
     else b.parentElement.remove();
     maj();
   };
-  form.onsubmit = (ev) => {
+  form.onsubmit = async (ev) => {
     ev.preventDefault();
     const { clientNom, clientNif, clientEmail, clientAdresse, ...o } = lire();
     const pb = !clientNom ? 'Écrivez le nom du client.' : !o.lignes.length ? 'Ajoutez au moins une ligne.'
       : o.lignes.some((l) => !l.des) ? 'Chaque ligne doit avoir une désignation.'
         : o.echeance && o.echeance < o.date ? 'L’échéance doit être après la date.' : '';
     if (pb) { const p = $('.form-erreur', form); p.textContent = tr(pb); p.classList.remove('hidden'); return; }
+    const fichier = form.elements.piece.files[0];
+    if (fichier) {
+      const btn = $('[type=submit]', form); btn.disabled = true;
+      try { o.piece = await envoyerFichier(fichier, 'factures', (p) => { btn.textContent = `${tr('Envoi…')} ${p} %`; }); if (f.piece) supprimerFichier(f.piece); }
+      catch (err) { const p = $('.form-erreur', form); p.textContent = tr(err.message || 'Envoi impossible.'); p.classList.remove('hidden'); btn.disabled = false; btn.textContent = tr('Enregistrer le brouillon'); return; }
+      if (!form.isConnected) return;
+    }
     const base = f.id ? f : { type: f.type, statut: 'brouillon', creeLe: new Date().toISOString(), ...(f.devis ? { devis: f.devis } : {}) };
     enregistrer('factures', { ...base, ...o, client: { id: f.client?.id || '', nom: clientNom, nif: clientNif, adresse: clientAdresse, email: clientEmail } });
     closeModal();
@@ -162,6 +176,8 @@ export const factures = creerModule({
   standard: (r) => r.statut === 'brouillon', // modifier / supprimer : brouillons seulement
   actions(r) {
     const b = [bouton('voir', r.id, '🖨️', 'Voir, imprimer ou PDF')];
+    if (r.piece) b.push(bouton('fichier', r.id, '📎', 'Voir la pièce jointe'));
+    if (r.statut !== 'brouillon') b.push(bouton('joindre', r.id, '📷', r.piece ? 'Changer la pièce jointe' : 'Scanner ou photographier une pièce jointe'));
     if (r.statut === 'brouillon') b.push(bouton('emettre', r.id, '📤', 'Émettre avec un numéro'));
     if (r.type === 'facture' && r.statut === 'envoyee') b.push(bouton('payer', r.id, '💶', 'Marquer comme payée'));
     if (r.type === 'facture' && r.statut === 'payee') b.push(bouton('impayer', r.id, '↩️', 'Annuler le paiement'));
@@ -179,6 +195,8 @@ export const factures = creerModule({
       modifier: () => editer(r),
       voir: () => apercu(documentHtml(r, donnees.entreprise), `${r.numero || 'Brouillon'} ${r.client?.nom || ''}`.trim()),
       emettre: () => emettre(r),
+      fichier: () => ouvrirFichier(r.piece),
+      joindre: () => joindre(r),
       signer: () => faireSigner(r),
       payer: () => statutVers('payee', { datePaiement: today() }),
       impayer: () => statutVers('envoyee', { datePaiement: '' }),

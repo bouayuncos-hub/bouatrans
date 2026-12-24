@@ -36,13 +36,39 @@ export const documents = creerModule({
     { label: 'Date', render: (r) => fmtDate(r.date) },
     { label: 'Expire', render: (r) => fmtDate(r.expire) + (r.expire && r.expire < today() ? ' ' + badge('Expiré', 'danger') : '') }
   ],
-  boutons: `<button type="button" class="btn-secondary btn-sm" data-do="scanDoc">📄 ${tr('Scanner un document')}</button><button type="button" class="btn-primary btn-sm" data-do="ajouter">${tr('➕ Ajouter')}</button>`,
+  boutons: `<button type="button" class="btn-secondary btn-sm" data-do="scanDoc">📄 ${tr('Scanner')}</button><button type="button" class="btn-secondary btn-sm" data-do="photoDoc">📷 ${tr('Photo')}</button><button type="button" class="btn-secondary btn-sm" data-do="choisirDocs">📁 ${tr('Sélectionner des fichiers')}</button><button type="button" class="btn-primary btn-sm" data-do="ajouter">${tr('➕ Ajouter')}</button>`,
   actions: (r) => r.fichier ? bouton('fichier', r.id, '👁️', 'Ouvrir le fichier') : '',
   faire(a, r, api) {
     if (a === 'fichier') { ouvrirFichier(r.fichier); return true; }
     if (a === 'scanDoc') { api.ouvrir(); document.querySelector('#modal [data-scan=fichier]')?.click(); return true; }
+    if (a === 'photoDoc') { api.ouvrir({ categorie: 'Justificatif' }); document.querySelector('#modal .piece-camera')?.click(); return true; }
+    if (a === 'choisirDocs') { choisirDocuments(); return true; }
   }
 });
+
+// Plusieurs fichiers d'un coup : un document par fichier, rangé tout seul dans la bonne catégorie
+function categorieDe(f) {
+  const n = f.name.toLowerCase();
+  if (/factur|invoice|fac-/.test(n)) return 'Facture'; if (/deca/.test(n)) return 'DeCA'; if (/ticket|recibo/.test(n)) return 'Ticket';
+  if (/albar|cmr|hoja|feuille|ruta/.test(n)) return 'Feuille de route'; if (/contrat|contrato/.test(n)) return 'Contrat'; if (/seguro|assur/.test(n)) return 'Assurance';
+  return /^image\//.test(f.type) ? 'Justificatif' : 'Autre';
+}
+function choisirDocuments() {
+  const i = Object.assign(document.createElement('input'), { type: 'file', multiple: true, accept: 'application/pdf,image/*,.doc,.docx,.xlsx,.pptx' });
+  i.onchange = async () => {
+    const l = [...i.files]; if (!l.length) return;
+    let ok = 0;
+    for (const [n, f] of l.entries()) {
+      try {
+        const fichier = await envoyerFichier(f, 'documents', (p) => toast(`${tr('Envoi…')} ${n + 1} / ${l.length} · ${p} %`, 'info', 1500));
+        enregistrer('documents', { titre: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || f.name, categorie: categorieDe(f), date: today(), fichier, creeLe: new Date().toISOString() });
+        ok++;
+      } catch (e) { toast(`${f.name} : ${tr(e.message || 'Envoi impossible.')}`, 'error', 7000); }
+    }
+    if (ok) toast(tr('{n} document(s) ajouté(s).', { n: ok }), 'success', 5000);
+  };
+  i.click();
+}
 
 /* ---------- Photos & vidéos ---------- */
 let album = ''; // album ouvert : les nouveaux fichiers y sont rangés

@@ -4,11 +4,40 @@ import { $, esc, openModal, closeModal, toast, table, bouton, exportCSV, nombre 
 import { scannerVersChamp } from './scanner.js';
 import { donnees, enregistrer, mettreCorbeille, peutModifier, envoyerFichier, supprimerFichier, urlFichier } from './cloud.js';
 
-// Le bouton « Scanner » d'un champ fichier remplit ce champ avec le document scanné
+/* ---------- Pièce jointe : Scanner, Photo ou Fichier, avec aperçu ----------
+   Le vrai champ fichier reste caché : le scan, la photo ou le fichier choisi le remplissent. */
+const icone = (t) => /^image\//.test(t) ? '🖼️' : /pdf/.test(t) ? '📄' : /video/.test(t) ? '🎬' : /sheet|excel/.test(t) ? '📊' : /word|document/.test(t) ? '📝' : '📎';
+const taille = (o) => o > 1048576 ? `${(o / 1048576).toFixed(1)} Mo` : `${Math.max(1, Math.round(o / 1024))} Ko`;
+export function remplirPiece(input, f) {
+  const dt = new DataTransfer(); if (f) dt.items.add(f); input.files = dt.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function montrerPiece(input) {
+  const zone = input.closest('.piece'); if (!zone) return;
+  const ap = zone.querySelector('.piece-apercu'); const f = input.files[0];
+  if (ap._url) { URL.revokeObjectURL(ap._url); ap._url = null; }
+  zone.classList.toggle('pleine', !!f);
+  if (!f) { ap.innerHTML = ap.dataset.actuel || ''; return; }
+  const img = /^image\//.test(f.type) ? (ap._url = URL.createObjectURL(f)) : '';
+  ap.innerHTML = `<div class="piece-fichier">${img ? `<img src="${img}" alt="">` : `<span class="piece-icone">${icone(f.type)}</span>`}<span class="piece-nom"><strong>${esc(f.name)}</strong><small>✅ ${tr('Prêt')} · ${taille(f.size)}</small></span><button type="button" class="piece-x" data-piece-x aria-label="${tr('Retirer')}">✕</button></div>`;
+}
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-scan]'); if (!b) return;
-  const i = b.closest('form')?.elements[b.dataset.scan]; if (i) scannerVersChamp(i, `scan-${b.dataset.scan}`);
+  const b = e.target.closest('[data-scan], [data-photo], [data-choisir], [data-piece-x]'); if (!b) return;
+  const zone = b.closest('.piece'); const form = b.closest('form');
+  if (b.dataset.scan != null) { const i = form?.elements[b.dataset.scan]; if (i) scannerVersChamp(i, `scan-${b.dataset.scan}`); return; }
+  if (b.dataset.photo != null) { zone?.querySelector('.piece-camera')?.click(); return; }
+  if (b.dataset.choisir != null) { form?.elements[b.dataset.choisir]?.click(); return; }
+  if (b.dataset.pieceX != null) { const i = zone?.querySelector('.piece-vrai'); if (i) remplirPiece(i, null); }
 });
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.classList?.contains('piece-camera')) { const f = t.files[0]; t.value = ''; const i = t.closest('.piece')?.querySelector('.piece-vrai'); if (f && i) remplirPiece(i, new File([f], `scan-photo-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.jpg`, { type: f.type || 'image/jpeg' })); return; }
+  if (t.classList?.contains('piece-vrai')) montrerPiece(t);
+});
+// Glisser-déposer un fichier sur la zone
+document.addEventListener('dragover', (e) => { const z = e.target.closest?.('.piece'); if (z) { e.preventDefault(); z.classList.add('survol'); } });
+document.addEventListener('dragleave', (e) => e.target.closest?.('.piece')?.classList.remove('survol'));
+document.addEventListener('drop', (e) => { const z = e.target.closest?.('.piece'); if (!z) return; e.preventDefault(); z.classList.remove('survol'); const f = e.dataTransfer.files[0]; if (f) remplirPiece(z.querySelector('.piece-vrai'), f); });
 
 // Actions permises à un employé qui peut seulement consulter
 const LECTURE = ['csv', 'voir', 'fichier', 'lire', 'vue', 'mois', 'album', 'partager', 'dossier', 'carte', 'carteUn'];
@@ -21,7 +50,20 @@ export function champHtml(c, v) {
   let html;
   if (c.t === 'select') html = `<select ${attrs}>${options(c, v)}</select>`;
   else if (c.t === 'textarea') html = `<textarea ${attrs} maxlength="${c.max || 5000}" rows="${c.rows || 3}">${esc(v)}</textarea>`;
-  else if (c.t === 'file') html = `<div class="fichier-ligne"><input type="file" ${attrs} accept="${c.accept || ''}"><button type="button" class="btn-secondary btn-sm" data-scan="${c.n}">📄 ${tr('Scanner')}</button></div>${v ? `<small>${tr('Actuel :')} ${esc(v.nom)}</small>` : ''}`;
+  else if (c.t === 'file') {
+    const actuel = v ? `<div class="piece-fichier actuel"><span class="piece-icone">${icone(v.type || '')}</span><span class="piece-nom"><strong>${esc(v.nom)}</strong><small>${tr('Fichier actuel')}</small></span></div>` : '';
+    const photo = !c.accept || /image/.test(c.accept);
+    html = `<div class="piece">
+      <input type="file" ${attrs.replace('class="input"', 'class="input piece-vrai visuel-cache"')} tabindex="-1" accept="${c.accept || ''}">
+      ${photo ? '<input type="file" class="piece-camera visuel-cache" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">' : ''}
+      <div class="piece-boutons">
+        <button type="button" class="piece-btn" data-scan="${c.n}"><span>📄</span>${tr('Scanner')}</button>
+        ${photo ? `<button type="button" class="piece-btn" data-photo="${c.n}"><span>📷</span>${tr('Photo')}</button>` : ''}
+        <button type="button" class="piece-btn" data-choisir="${c.n}"><span>📁</span>${tr('Fichier')}</button>
+      </div>
+      <div class="piece-apercu" aria-live="polite" data-actuel="${esc(actuel)}">${actuel}</div>
+    </div>`;
+  }
   else if (c.t === 'number') html = `<input type="number" ${attrs} step="${c.step || '0.01'}" ${c.min != null ? `min="${c.min}"` : ''} ${c.maxi != null ? `max="${c.maxi}"` : ''} inputmode="decimal" value="${esc(v)}">`;
   else html = `<input type="${c.t || 'text'}" ${attrs} maxlength="${c.max || 200}" value="${esc(v)}">`;
   return `<div class="form-field ${c.large ? 'large' : ''}"><label for="f-${c.n}">${esc(tr(c.l))}${c.req ? ' *' : ''}</label>${html}</div>`;

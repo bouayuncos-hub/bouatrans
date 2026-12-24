@@ -84,11 +84,23 @@ export function detecter(source, W, H) {
 }
 const lireAuto = () => { try { return localStorage.getItem('boua_scan_auto') !== 'non'; } catch { return true; } };
 const noterAuto = (v) => { try { localStorage.setItem('boua_scan_auto', v ? 'oui' : 'non'); } catch { /* mode privé */ } };
+const MODES = [['document', 'Document'], ['vif', 'Couleur+'], ['gris', 'Gris'], ['couleur', 'Original']];
+const lireMode = () => { try { const m = localStorage.getItem('boua_scan_mode'); return MODES.some(([k]) => k === m) ? m : 'document'; } catch { return 'document'; } };
+const noterMode = (m) => { try { localStorage.setItem('boua_scan_mode', m); } catch { /* mode privé */ } };
 
 // « Document » : on retire les ombres (fond estimé flou) puis on renforce le contraste
 function effet(c, mode) {
   if (mode === 'couleur') return c;
   const { width: w, height: h } = c; const g = c.getContext('2d'); const I = g.getImageData(0, 0, w, h); const D = I.data;
+  if (mode === 'vif') {
+    const p = toile(Math.max(1, w >> 4), Math.max(1, h >> 4)); p.getContext('2d').drawImage(c, 0, 0, p.width, p.height);
+    const f = toile(w, h); const gf = f.getContext('2d'); gf.filter = 'blur(6px)'; gf.drawImage(p, 0, 0, w, h); const B = gf.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < D.length; i += 4) for (let k = 0; k < 3; k++) {
+      let n = (D[i + k] / Math.max(40, B[i + k])) * 255; n = (n - 40) * 255 / 215; n = n * 1.08 - 10;
+      D[i + k] = n < 0 ? 0 : n > 255 ? 255 : n;
+    }
+    g.putImageData(I, 0, 0); return c;
+  }
   if (mode === 'gris') { for (let i = 0; i < D.length; i += 4) { const v = D[i] * 0.3 + D[i + 1] * 0.59 + D[i + 2] * 0.11; D[i] = D[i + 1] = D[i + 2] = v; } g.putImageData(I, 0, 0); return c; }
   const p = toile(Math.max(1, w >> 4), Math.max(1, h >> 4)); p.getContext('2d').drawImage(c, 0, 0, p.width, p.height);
   const f = toile(w, h); const gf = f.getContext('2d'); gf.filter = 'blur(6px)'; gf.drawImage(p, 0, 0, w, h); const B = gf.getImageData(0, 0, w, h).data;
@@ -124,7 +136,7 @@ export function scanner({ titre = 'Scanner un document', sortie = 'pdf', nom = '
     const fond = document.createElement('div'); fond.className = 'scanner'; fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-modal', 'true'); fond.setAttribute('aria-label', tr(titre));
     document.body.append(fond);
     const avant = document.activeElement;
-    let flux = null; let pages = []; let image = null; let coins = null; let mode = 'document';
+    let flux = null; let pages = []; let image = null; let coins = null; let mode = lireMode(); let lampe = false;
     let auto = lireAuto(); let minuteur = null;
     const arreterAuto = () => { clearInterval(minuteur); minuteur = null; };
     // Prise automatique : quand une feuille est trouvée et que l'image ne bouge plus pendant ~1 seconde
@@ -141,34 +153,54 @@ export function scanner({ titre = 'Scanner un document', sortie = 'pdf', nom = '
         if (sv) sv.innerHTML = q ? `<polygon class="${stable >= 2 ? 'pret' : ''}" points="${q.map(([x, y]) => `${r.left - z.left + x * r.width / W},${r.top - z.top + y * r.height / H}`).join(' ')}"/>` : '';
         if (q && diff < 7) stable++; else stable = 0;
         if (aide) aide.textContent = tr(q ? (stable ? 'Document trouvé. Ne bougez plus…' : 'Document trouvé. Tenez le téléphone immobile.') : 'Cherche le document… Posez-le sur un fond plus sombre.');
+        const jauge = $('.scan-jauge i', fond); if (jauge) jauge.style.width = `${Math.min(100, stable * 25)}%`;
         if (stable >= 4) { arreterAuto(); prendre(v, q); }
       }, 250);
     }
     function prendre(v, q) {
       const c = toile(v.videoWidth, v.videoHeight); c.getContext('2d').drawImage(v, 0, 0);
       if (navigator.vibrate) try { navigator.vibrate(60); } catch { /* sans vibreur */ }
+      const fl = Object.assign(document.createElement('div'), { className: 'scan-flash' }); fond.append(fl); setTimeout(() => fl.remove(), 450);
       recadrer(c, q || detecter(c, c.width, c.height));
     }
     const couper = () => flux && flux.getTracks().forEach((t) => t.stop());
-    const fermer = (res) => { arreterAuto(); couper(); fond.remove(); document.removeEventListener('keydown', touche, true); avant?.focus?.(); fini(res); };
-    const touche = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); fermer([]); } };
+    const fermer = (res) => { arreterAuto(); if (lampe) allumer(false); couper(); fond.remove(); document.removeEventListener('keydown', touche, true); avant?.focus?.(); fini(res); };
+    const touche = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); fermer([]); } else if (e.key === ' ' && $('#scan-video', fond) && !e.target.closest('input,textarea')) { e.preventDefault(); $('[data-s=declic]', fond)?.click(); } };
+    const piste = () => flux && flux.getVideoTracks()[0];
+    const aLampe = () => { try { return !!piste()?.getCapabilities?.().torch; } catch { return false; } };
+    async function allumer(oui) { try { await piste().applyConstraints({ advanced: [{ torch: oui }] }); lampe = oui; } catch { lampe = false; } const b = $('[data-s=lampe]', fond); if (b) { b.setAttribute('aria-pressed', lampe); b.classList.toggle('active', lampe); } }
     document.addEventListener('keydown', touche, true);
-    const vignettes = () => pages.length ? `<div class="scan-pages">${pages.map((c, i) => `<span><img src="${c.toDataURL('image/jpeg', 0.5)}" alt="${tr('Page')} ${i + 1}"><button type="button" data-s="sup" data-i="${i}" aria-label="${tr('Retirer la page')} ${i + 1}">✕</button></span>`).join('')}</div>` : '';
+    const vignettes = () => pages.length ? `<div class="scan-pages">${pages.map((c, i) => `<span><img src="${c.toDataURL('image/jpeg', 0.5)}" alt="${tr('Page')} ${i + 1}"><b>${i + 1}</b><button type="button" data-s="sup" data-i="${i}" aria-label="${tr('Retirer la page')} ${i + 1}">✕</button>${i ? `<button type="button" class="scan-avant" data-s="avant" data-i="${i}" aria-label="${tr('Avancer la page')} ${i + 1}">◀</button>` : ''}</span>`).join('')}</div>` : '';
     const barre = (milieu) => `<div class="scan-tete"><button type="button" class="btn-secondary btn-sm" data-s="annuler">✕ ${tr('Annuler')}</button><strong>📄 ${esc(tr(titre))}</strong>${pages.length ? `<button type="button" class="btn-primary btn-sm" data-s="fin">✔ ${tr('Terminer')} (${pages.length})</button>` : '<span></span>'}</div>${milieu}`;
-    const fichierPhoto = '<input type="file" accept="image/*" class="visuel-cache" id="scan-photo" tabindex="-1" aria-hidden="true">';
+    const fichierPhoto = '<input type="file" accept="image/*" multiple class="visuel-cache" id="scan-photo" tabindex="-1" aria-hidden="true">';
 
     async function viseur() {
       arreterAuto();
-      fond.innerHTML = barre(`<div class="scan-zone"><video id="scan-video" autoplay playsinline muted></video><div class="scan-cadre"></div><svg id="scan-vise" aria-hidden="true"></svg></div>
+      fond.innerHTML = barre(`<div class="scan-zone"><video id="scan-video" autoplay playsinline muted></video><div class="scan-cadre"><i></i><i></i><i></i><i></i></div><svg id="scan-vise" aria-hidden="true"></svg>
+          <div class="scan-outils"><button type="button" class="scan-rond hidden" data-s="lampe" aria-pressed="false" aria-label="${tr('Lampe')}" title="${tr('Lampe')}">🔦</button><button type="button" class="scan-rond scan-auto ${auto ? 'active' : ''}" data-s="auto" aria-pressed="${auto}" title="${tr('Prise automatique')}">⚡ ${tr(auto ? 'Auto' : 'Manuel')}</button></div>
+          <div class="scan-jauge" aria-hidden="true"><i></i></div></div>
         <p class="scan-aide" role="status">${tr('Posez le document à plat, bien éclairé, et visez-le en entier.')}</p>${vignettes()}
-        <div class="scan-actions"><button type="button" class="btn-secondary" data-s="galerie">🖼️ ${tr('Choisir une photo')}</button><button type="button" class="scan-declic" data-s="declic" aria-label="${tr('Prendre la page')}"></button><button type="button" class="btn-secondary scan-auto" data-s="auto" aria-pressed="${auto}">⚡ ${tr(auto ? 'Auto : oui' : 'Auto : non')}</button></div>${fichierPhoto}`);
-      $('#scan-photo', fond).onchange = (e) => { const f = e.target.files[0]; if (f) ouvrirPhoto(f); };
+        <div class="scan-actions"><button type="button" class="scan-rond large" data-s="galerie">🖼️ ${tr('Galerie')}</button><button type="button" class="scan-declic" data-s="declic" aria-label="${tr('Prendre la page')}">${pages.length ? `<b>${pages.length}</b>` : ''}</button>${pages.length ? `<button type="button" class="scan-rond large fini" data-s="fin">✔ ${tr('Terminer')}</button>` : '<span class="scan-rond large vide" aria-hidden="true"></span>'}</div>${fichierPhoto}`);
+      $('#scan-photo', fond).onchange = (e) => { const l = [...e.target.files]; e.target.value = ''; if (l.length === 1) ouvrirPhoto(l[0]); else if (l.length) plusieursPhotos(l); };
       $('[data-s=declic]', fond).focus();
       if (!navigator.mediaDevices?.getUserMedia) { $('.scan-aide', fond).textContent = tr('Caméra indisponible : choisissez une photo.'); return; }
       try {
-        if (!flux) flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 2560 }, height: { ideal: 1920 } } });
+        if (!flux) { flux = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } } }); piste()?.applyConstraints?.({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); }
+        if (aLampe()) $('[data-s=lampe]', fond)?.classList.remove('hidden');
         const v = $('#scan-video', fond); if (v) { v.srcObject = flux; if (auto) demarrerAuto(v); }
       } catch (e) { console.warn(e); const a = $('.scan-aide', fond); if (a) a.textContent = tr(e.name === 'NotAllowedError' ? 'Accès à la caméra refusé. Autorisez-la dans les réglages du navigateur, ou choisissez une photo.' : 'Caméra indisponible : choisissez une photo.'); }
+    }
+    // Plusieurs photos de la galerie : chacune est recadrée et redressée toute seule
+    async function plusieursPhotos(l) {
+      arreterAuto(); const a = $('.scan-aide', fond);
+      for (const [n, f] of l.entries()) {
+        if (a) a.textContent = `${tr('Traitement…')} ${n + 1} / ${l.length}`;
+        const u = URL.createObjectURL(f);
+        try { const i = await charger(u); const c = toile(i.naturalWidth, i.naturalHeight); c.getContext('2d').drawImage(i, 0, 0); const q = detecter(c, c.width, c.height) || [[0, 0], [c.width, 0], [c.width, c.height], [0, c.height]]; pages.push(effet(redresser(c, q), mode)); }
+        catch { toast(`${f.name} : ${tr('Image illisible')}`, 'error'); } finally { URL.revokeObjectURL(u); }
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      toast(tr('{n} pages ajoutées.', { n: l.length }), 'success'); viseur();
     }
     async function ouvrirPhoto(f) {
       const u = URL.createObjectURL(f);
@@ -179,9 +211,9 @@ export function scanner({ titre = 'Scanner un document', sortie = 'pdf', nom = '
       arreterAuto();
       image = c; const m = 0.04; const W = c.width; const H = c.height;
       coins = trouve || [[W * m, H * m], [W * (1 - m), H * m], [W * (1 - m), H * (1 - m)], [W * m, H * (1 - m)]];
-      fond.innerHTML = barre(`<div class="scan-zone recadrage"><div class="scan-image"><canvas id="scan-vue"></canvas><svg id="scan-traits" aria-hidden="true"></svg>${coins.map((_, i) => `<button type="button" class="scan-coin" data-c="${i}" aria-label="${tr('Coin')} ${i + 1}"></button>`).join('')}</div></div>
+      fond.innerHTML = barre(`<div class="scan-zone recadrage"><div class="scan-image"><canvas id="scan-vue"></canvas><canvas id="scan-rendu" class="hidden"></canvas><svg id="scan-traits" aria-hidden="true"></svg>${coins.map((_, i) => `<button type="button" class="scan-coin" data-c="${i}" aria-label="${tr('Coin')} ${i + 1}"></button>`).join('')}</div></div>
         <p class="scan-aide">${tr(trouve ? 'Bords trouvés automatiquement. Corrigez les coins si besoin.' : 'Glissez les 4 coins sur les bords du document.')}</p>
-        <div class="scan-modes" role="group" aria-label="${tr('Rendu')}">${[['document', 'Document'], ['gris', 'Gris'], ['couleur', 'Couleur']].map(([k, l]) => `<button type="button" class="puce ${k === mode ? 'active' : ''}" data-s="mode" data-m="${k}">${tr(l)}</button>`).join('')}<button type="button" class="puce" data-s="tourner">↻ ${tr('Tourner')}</button><button type="button" class="puce" data-s="auto-coins">⚡ ${tr('Bords auto')}</button><button type="button" class="puce" data-s="tout">⛶ ${tr('Page entière')}</button></div>
+        <div class="scan-modes" role="group" aria-label="${tr('Rendu')}">${MODES.map(([k, l]) => `<button type="button" class="puce ${k === mode ? 'active' : ''}" data-s="mode" data-m="${k}">${tr(l)}</button>`).join('')}<button type="button" class="puce" data-s="tourner">↻ ${tr('Tourner')}</button><button type="button" class="puce" data-s="auto-coins">⚡ ${tr('Bords auto')}</button><button type="button" class="puce" data-s="tout">⛶ ${tr('Page entière')}</button><button type="button" class="puce" data-s="apercu" aria-pressed="false">👁️ ${tr('Aperçu')}</button></div>
         <div class="scan-actions"><button type="button" class="btn-secondary" data-s="refaire">↺ ${tr('Reprendre')}</button><button type="button" class="btn-primary" data-s="garder">✔ ${tr('Garder cette page')}</button></div>`);
       const vue = $('#scan-vue', fond); const zone = $('.scan-image', fond);
       const k = Math.min(1, 1400 / Math.max(W, H)); vue.width = Math.round(W * k); vue.height = Math.round(H * k); vue.getContext('2d').drawImage(c, 0, 0, vue.width, vue.height);
@@ -208,7 +240,10 @@ export function scanner({ titre = 'Scanner un document', sortie = 'pdf', nom = '
       if (s === 'galerie') return $('#scan-photo', fond).click();
       if (s === 'declic') { const v = $('#scan-video', fond); if (!v?.videoWidth) return toast('La caméra n’est pas prête.', 'error'); return prendre(v); }
       if (s === 'auto') { auto = !auto; noterAuto(auto); b.setAttribute('aria-pressed', auto); b.textContent = `⚡ ${tr(auto ? 'Auto : oui' : 'Auto : non')}`; const v = $('#scan-video', fond); if (auto && v) demarrerAuto(v); else { arreterAuto(); const sv = $('#scan-vise', fond); if (sv) sv.innerHTML = ''; } return; }
-      if (s === 'mode') { mode = b.dataset.m; $$('[data-s=mode]', fond).forEach((x) => x.classList.toggle('active', x === b)); return; }
+      if (s === 'lampe') return allumer(!lampe);
+      if (s === 'avant') { const i = +b.dataset.i; [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]]; return viseur(); }
+      if (s === 'mode') { mode = b.dataset.m; noterMode(mode); $$('[data-s=mode]', fond).forEach((x) => x.classList.toggle('active', x === b)); if ($('[data-s=apercu]', fond)?.getAttribute('aria-pressed') === 'true') montrerRendu(true); return; }
+      if (s === 'apercu') { const oui = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', oui); b.classList.toggle('active', oui); return montrerRendu(oui); }
       if (s === 'tourner') { const H = image.height; const r_ = ([x, y]) => [H - y, x]; coins = [r_(coins[3]), r_(coins[0]), r_(coins[1]), r_(coins[2])]; image = tourner(image); const vue = $('#scan-vue', fond); const r = tourner(vue); vue.width = r.width; vue.height = r.height; vue.getContext('2d').drawImage(r, 0, 0); return fond._placer(); }
       if (s === 'auto-coins') { const q = detecter(image, image.width, image.height); if (q) { coins = q; fond._placer(); } else toast('Bords du document introuvables. Placez les coins à la main.'); return; }
       if (s === 'tout') { coins = [[0, 0], [image.width, 0], [image.width, image.height], [0, image.height]]; return fond._placer(); }
@@ -223,6 +258,14 @@ export function scanner({ titre = 'Scanner un document', sortie = 'pdf', nom = '
       }
       if (s === 'fin') return terminer();
     };
+    // Aperçu du résultat final (recadré, redressé, avec le rendu choisi) avant de garder la page
+    function montrerRendu(oui) {
+      const vue = $('#scan-vue', fond); const r = $('#scan-rendu', fond); if (!vue || !r) return;
+      vue.classList.toggle('hidden', oui); $$('.scan-coin, #scan-traits', fond).forEach((x) => x.classList.toggle('hidden', oui));
+      r.classList.toggle('hidden', !oui); if (!oui) return fond._placer();
+      const k = Math.min(1, 900 / Math.max(image.width, image.height)); const petit = reduire(image, k);
+      const c = effet(redresser(petit, coins.map(([x, y]) => [x * k, y * k])), mode); r.width = c.width; r.height = c.height; r.getContext('2d').drawImage(c, 0, 0);
+    }
     async function terminer() {
       const date = new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-');
       if (sortie === 'jpg') return fermer(await Promise.all(pages.map(async (c, i) => new File([await versBlob(c, 0.85)], `${nom}-${date}${pages.length > 1 ? `-${i + 1}` : ''}.jpg`, { type: 'image/jpeg' }))));
@@ -238,8 +281,10 @@ export async function scannerVersChamp(input, nom) {
   const [f] = await scanner({ sortie: pdf ? 'pdf' : 'jpg', nom });
   if (!f) return;
   const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files;
-  const info = input.parentElement.querySelector('.scan-pret') || Object.assign(document.createElement('small'), { className: 'scan-pret' });
-  info.textContent = `✅ ${tr('Scan prêt :')} ${f.name} (${Math.round(f.size / 1024)} Ko)`;
-  input.parentElement.append(info);
+  if (!input.closest('.piece')) {
+    const info = input.parentElement.querySelector('.scan-pret') || Object.assign(document.createElement('small'), { className: 'scan-pret' });
+    info.textContent = `✅ ${tr('Scan prêt :')} ${f.name} (${Math.round(f.size / 1024)} Ko)`;
+    input.parentElement.append(info);
+  }
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }

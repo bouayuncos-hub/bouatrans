@@ -41,8 +41,13 @@ export const depenses = creerModule({
     { label: 'Catégorie', render: (r) => badge(r.categorie || 'Autre') },
     { label: 'Montant', render: (r) => `<strong>${fmtMoney(r.montant)}</strong>` }
   ],
+  boutons: `<button type="button" class="btn-secondary btn-sm" data-do="scanDep">📄 ${tr('Scanner un ticket')}</button><button type="button" class="btn-secondary btn-sm" data-do="photoDep">📷 ${tr('Photo')}</button><button type="button" class="btn-primary btn-sm" data-do="ajouter">${tr('➕ Ajouter')}</button>`,
   actions: (r) => r.justificatif ? bouton('fichier', r.id, '📎', 'Voir le justificatif') : '',
-  faire(a, r) { if (a === 'fichier') { ouvrirFichier(r.justificatif); return true; } },
+  faire(a, r, api) {
+    if (a === 'fichier') { ouvrirFichier(r.justificatif); return true; }
+    if (a === 'scanDep') { api.ouvrir(); document.querySelector('#modal [data-scan=justificatif]')?.click(); return true; }
+    if (a === 'photoDep') { api.ouvrir(); document.querySelector('#modal .piece-camera')?.click(); return true; }
+  },
   csv: [['Date', (r) => r.date], ['Libellé', (r) => r.libelle], ['Catégorie', (r) => r.categorie], ['Fournisseur', (r) => r.fournisseur],
     ['Montant TTC', (r) => r.montant], ['TVA %', (r) => r.tva], ['Paiement', (r) => r.paiement]]
 });
