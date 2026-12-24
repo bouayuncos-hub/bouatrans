@@ -2,7 +2,7 @@
 export default {
   "Entrer": "Enter",
   "Mot de passe incorrect.": "Wrong password.",
-  "Un email pour choisir un nouveau mot de passe vient d’être envoyé à l’adresse du compte BOUA Trans. Regardez aussi les spams.": "An email to choose a new password has been sent to the BOUA Trans account address. Check your spam too.",
+  "Un email pour choisir le mot de passe vient d’être envoyé. Regardez bouadiakite@gmail.com, bouatrans@gmail.com et bouayuncos@gmail.com (et les spams).": "An email to choose the password has been sent. Check bouadiakite@gmail.com, bouatrans@gmail.com and bouayuncos@gmail.com (and spam).",
   "Trimestre": "Quarter",
   "Ventes hors taxe": "Sales excl. VAT",
   "TVA facturée": "VAT charged",

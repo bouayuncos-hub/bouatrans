@@ -10,4 +10,4 @@ export const firebaseConfig = {
 
 /* Compte unique du site : on se connecte en tapant seulement le mot de passe.
    L'adresse n'est pas secrète ; le mot de passe n'est jamais écrit dans le code (vérifié par Firebase). */
-export const COMPTE_EMAIL = 'bouadiakite@gmail.com';
+export const COMPTES = ['bouadiakite@gmail.com', 'bouatrans@gmail.com', 'bouayuncos@gmail.com'];

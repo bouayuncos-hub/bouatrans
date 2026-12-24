@@ -20,7 +20,7 @@ import {
 import {
   getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
-import { firebaseConfig, COMPTE_EMAIL } from './config.js';
+import { firebaseConfig, COMPTES } from './config.js';
 import { newId } from './outils.js';
 
 const app = initializeApp(firebaseConfig);
@@ -417,14 +417,25 @@ const ERREURS = {
 export const messageErreur = (e) => ERREURS[e && e.code] || 'Une erreur est survenue. Réessayez.';
 
 export const surConnexion = (f) => onAuthStateChanged(auth, f);
-export const connexion = (mdp) => signInWithEmailAndPassword(auth, COMPTE_EMAIL, mdp);
+// Essaie le mot de passe sur chaque adresse du compte BOUA Trans, l'une après l'autre
+export async function connexion(mdp) {
+  let derniere;
+  for (const email of COMPTES) {
+    try { return await signInWithEmailAndPassword(auth, email, mdp); }
+    catch (e) { derniere = e; if (!['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(e.code)) throw e; }
+  }
+  throw derniere;
+}
 export async function inscription(nom, email, mdp) {
   const { user } = await createUserWithEmailAndPassword(auth, email, mdp);
   await updateProfile(user, { displayName: nom }).catch(() => {});
   setDoc(doc(db, 'users', user.uid), { nom, email, role: 'admin', createdAt: serverTimestamp() }).catch(signaler);
   return user;
 }
-export const motDePasseOublie = () => sendPasswordResetEmail(auth, COMPTE_EMAIL);
+export async function motDePasseOublie() {
+  const r = await Promise.allSettled(COMPTES.map((email) => sendPasswordResetEmail(auth, email)));
+  if (r.every((x) => x.status === 'rejected')) throw r[0].reason;
+}
 export async function changerMotDePasse(ancien, nouveau) {
   const u = auth.currentUser;
   await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, ancien));

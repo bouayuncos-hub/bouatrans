@@ -117,7 +117,7 @@ $('#btn-oublie').addEventListener('click', async () => {
   await chargement;
   try {
     await cloud.motDePasseOublie();
-    message('#login-error', 'Un email pour choisir un nouveau mot de passe vient d’être envoyé à l’adresse du compte BOUA Trans. Regardez aussi les spams.', true);
+    message('#login-error', 'Un email pour choisir le mot de passe vient d’être envoyé. Regardez bouadiakite@gmail.com, bouatrans@gmail.com et bouayuncos@gmail.com (et les spams).', true);
   } catch (e) { message('#login-error', cloud ? cloud.messageErreur(e) : 'Connexion internet indisponible.'); }
 });
 

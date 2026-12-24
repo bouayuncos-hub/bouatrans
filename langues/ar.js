@@ -2,7 +2,7 @@
 export default {
   "Entrer": "دخول",
   "Mot de passe incorrect.": "كلمة المرور غير صحيحة.",
-  "Un email pour choisir un nouveau mot de passe vient d’être envoyé à l’adresse du compte BOUA Trans. Regardez aussi les spams.": "تم إرسال بريد لاختيار كلمة مرور جديدة إلى عنوان حساب BOUA Trans. تحقق أيضاً من البريد المزعج.",
+  "Un email pour choisir le mot de passe vient d’être envoyé. Regardez bouadiakite@gmail.com, bouatrans@gmail.com et bouayuncos@gmail.com (et les spams).": "تم إرسال بريد لاختيار كلمة المرور. تحقق من bouadiakite@gmail.com و bouatrans@gmail.com و bouayuncos@gmail.com (والبريد المزعج).",
   "Trimestre": "الربع",
   "Ventes hors taxe": "المبيعات دون الضريبة",
   "TVA facturée": "الضريبة المفوترة",

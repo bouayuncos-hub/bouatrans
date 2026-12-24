@@ -2,7 +2,7 @@
 export default {
   "Entrer": "Entrar",
   "Mot de passe incorrect.": "Contraseña incorrecta.",
-  "Un email pour choisir un nouveau mot de passe vient d’être envoyé à l’adresse du compte BOUA Trans. Regardez aussi les spams.": "Se ha enviado un correo para elegir una nueva contraseña a la dirección de la cuenta BOUA Trans. Revise también el spam.",
+  "Un email pour choisir le mot de passe vient d’être envoyé. Regardez bouadiakite@gmail.com, bouatrans@gmail.com et bouayuncos@gmail.com (et les spams).": "Se ha enviado un correo para elegir la contraseña. Mire bouadiakite@gmail.com, bouatrans@gmail.com y bouayuncos@gmail.com (y el spam).",
   "Trimestre": "Trimestre",
   "Ventes hors taxe": "Ventas sin IVA",
   "TVA facturée": "IVA repercutido",
