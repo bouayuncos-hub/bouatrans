@@ -37,7 +37,7 @@ const champs = () => [
   { n: 'lieu', l: 'Ville ou pays' },
   { n: 'paiement', l: 'Moyen de paiement', t: 'select', options: PAIEMENTS, def: 'Carte carburant' },
   ...(peutModifier('depenses') ? [{ n: 'compter', l: 'Ajouter aussi aux dépenses', t: 'select', options: [['oui', 'Oui'], ['non', 'Non']], def: 'oui' }] : []),
-  { n: 'ticket', l: 'Ticket (scanner, photo ou PDF)', t: 'file', accept: 'image/*,application/pdf', large: true },
+  { n: 'ticket', l: 'Ticket (scanner, photo ou PDF)', t: 'file', accept: 'image/*,application/pdf', large: true, lire: 'carburant' },
   { n: 'notes', l: 'Notes', t: 'textarea', large: true, rows: 2 }
 ];
 // Le plein compte aussi dans les dépenses (sans recopier le ticket, gardé ici)

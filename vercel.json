@@ -7,7 +7,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://www.google.com https://i.ytimg.com https://tile.openstreetmap.org; media-src 'self' data: blob: https://firebasestorage.googleapis.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://nominatim.openstreetmap.org; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://www.facebook.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'self' blob:"
+          "value": "default-src 'self'; script-src 'self' https://www.gstatic.com https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://www.google.com https://i.ytimg.com https://tile.openstreetmap.org; media-src 'self' data: blob: https://firebasestorage.googleapis.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://cdn.jsdelivr.net https://nominatim.openstreetmap.org; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://www.facebook.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'self' blob:"
         },
         {
           "key": "X-Content-Type-Options",
@@ -23,7 +23,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), geolocation=()"
+          "value": "camera=(self), microphone=(self), geolocation=(self)"
         }
       ]
     },
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "source": "/(s|c|d)/(.*)",
+      "source": "/(s|c|d|t)/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -51,6 +51,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/t/:code",
+      "destination": "/suivi"
+    },
     {
       "source": "/p/:slug",
       "destination": "/page"

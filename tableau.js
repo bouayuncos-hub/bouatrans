@@ -4,6 +4,7 @@ import { $, $$, esc, fmtMoney, fmtDate, today, isoDate, arrondi, nombre, table }
 import { donnees, peutVoir, peutModifier, estProprietaire, utilisateur, nomEmploye } from './cloud.js';
 import { totaux, factureEnRetard } from './factures.js';
 import { kmVoyage } from './voyages.js';
+import { coutDe, calcul } from './couts.js';
 import { alertes } from './barre.js';
 import { ouvrirBilan, peutBilan } from './bilan.js';
 
@@ -82,6 +83,8 @@ function rafraichir() {
     <div class="graphes">
       ${peutVoir('factures') && peutVoir('depenses') ? graphe({ titre: 'Argent encaissé et dépensé', large: true, mois, fmt: fmtMoney, series: [{ l: 'Encaissé', c: 's1', v: par(payees, jourPaie, net) }, { l: 'Dépenses', c: 's2', v: par(donnees.depenses, date, (x) => nombre(x.montant)) }] }) : ''}
       ${peutVoir('carburant') ? graphe({ titre: 'Carburant', mois, fmt: fmtMoney, series: [{ l: 'Carburant', c: 's2', v: par(donnees.carburant, date, (x) => nombre(x.montant)) }] }) : ''}
+      ${peutVoir('carburant') ? graphe({ titre: 'Litres de gasoil', mois, fmt: (n) => `\u2066${nombre(n).toLocaleString(locale, { maximumFractionDigits: 0 })} L\u2069`, series: [{ l: 'Gasoil', c: 's1', v: par(donnees.carburant.filter((x) => (x.produit || 'gasoil') === 'gasoil'), date, (x) => nombre(x.litres)) }] }) : ''}
+      ${peutVoir('voyages') && peutVoir('couts') ? graphe({ titre: 'Gain des voyages', mois, fmt: fmtMoney, series: [{ l: 'Gain', c: 's1', v: par(donnees.voyages.filter((x) => coutDe(x)), (x) => x.finDate || x.date || '', (x) => Math.max(0, calcul(coutDe(x), kmVoyage(x)).gain)) }] }) : ''}
       ${peutVoir('voyages') ? graphe({ titre: 'Kilomètres parcourus', mois, fmt: texteKm, series: [{ l: 'Kilomètres', c: 's1', v: par(donnees.voyages, date, kmVoyage) }] }) : ''}
     </div>
     ${retard.length ? `<div class="section-head"><h2>${tr('⚠️ Factures en retard')}</h2></div>${table(retard, [

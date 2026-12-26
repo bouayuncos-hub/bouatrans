@@ -1,10 +1,10 @@
 /* BOUA Trans — Fonctionnement hors ligne.
    Réseau d'abord (toujours la dernière version), cache en secours.
    Changez le numéro si vous ajoutez des fichiers à la liste. */
-const CACHE = 'bouatrans-v19';
+const CACHE = 'bouatrans-v20';
 const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const LOCAL = ['/', '/tailwind.css', '/style.css', '/app.js', '/cloud.js', '/vendor/qrcode.js', '/langues/es.js', '/langues/ar.js', '/langues/en.js', '/manifest.json', '/favicon.ico', '/icon.svg', '/menu.svg', '/polices/archivo.woff2', '/leaflet/leaflet.js', '/leaflet/leaflet.css', '/donnees-carte/villes.js', '/donnees-carte/pays.js', '/logo-192.png', '/logo-complet.webp',
-  ...['partage', 'document', 'creneaux', 'liens', 'ressources', 'equipe', 'synchro', 'langue', 'config', 'travail', 'voyages', 'deca', 'pdf', 'reseaux', 'scanner', 'carburant', 'couts', 'carte', 'bilan', 'notifications', 'public', 'barre', 'outils', 'crud', 'gestion', 'factures', 'medias', 'tableau', 'parametres'].map((m) => `/${m}.js`)];
+  ...['ocr', 'verrou', 'envois', 'livraison', 'gestoria', 'partage', 'document', 'creneaux', 'liens', 'ressources', 'equipe', 'synchro', 'langue', 'config', 'travail', 'voyages', 'deca', 'pdf', 'reseaux', 'scanner', 'carburant', 'couts', 'carte', 'bilan', 'notifications', 'public', 'barre', 'outils', 'crud', 'gestion', 'factures', 'medias', 'tableau', 'parametres'].map((m) => `/${m}.js`)];
 const FIREBASE = ['app', 'auth', 'firestore', 'storage'].map((m) => `${FB}firebase-${m}.js`);
 
 self.addEventListener('install', (e) => {

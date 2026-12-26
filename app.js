@@ -224,6 +224,9 @@ const chargement = (async () => {
       // Fichiers ou messages envoyés avec « Partager → BOUA Trans » (WhatsApp, Galerie…)
       if (new URLSearchParams(location.search).has('partage')) history.replaceState(null, '', location.pathname + location.hash);
       import('./partage.js').then((m) => m.recevoirPartage(aller)).catch((e) => console.warn('[Partage]', e));
+      // Empreinte / visage sur cet appareil, et fichiers restés en attente hors ligne
+      import('./verrou.js').then((m) => m.surveillerVerrou(seDeconnecter)).catch((e) => console.warn('[Verrou]', e));
+      import('./envois.js').then((m) => m.envoyerAttente()).catch((e) => console.warn('[Envois]', e));
     });
   } catch (e) {
     console.error('[Démarrage]', e);

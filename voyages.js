@@ -7,6 +7,7 @@ import { personnes } from './travail.js';
 import { editerDeca, chargeurs } from './deca.js';
 import { editerCout, celluleGain, coutDe, calcul } from './couts.js';
 import { voirCarte } from './carte.js';
+import { faireSigner, voirLivraison, partagerSuivi, majSuivi } from './livraison.js';
 
 const heure = () => new Date().toTimeString().slice(0, 5);
 const instant = (d, h) => (d && h ? new Date(`${d}T${h}`).getTime() : NaN);
@@ -21,7 +22,7 @@ const derniersKm = (id) => Math.max(nombre(vehicule(id)?.km), ...donnees.voyages
 const cVehicule = { n: 'vehicule', l: 'Véhicule', t: 'select', brut: true, options: () => [['', '—'], ...donnees.vehicules.map((x) => [x.id, `${x.nom}${x.plaque ? ` (${x.plaque})` : ''}`])] };
 const cConducteur = { n: 'conducteur', l: 'Conducteur', req: true, def: () => personnes()[0][0] };
 const cChargeur = { n: 'chargeur', l: 'Client ou chargeur', max: 200 };
-const cFeuille = { n: 'feuille', l: 'Feuille de route (scanner, photo ou PDF)', t: 'file', accept: 'image/*,application/pdf', large: true };
+const cFeuille = { n: 'feuille', l: 'Feuille de route (scanner, photo ou PDF)', t: 'file', accept: 'image/*,application/pdf', large: true, lire: 'albaran' };
 const chargeurDe = (r) => r.chargeur || '';
 // Un employé ne choisit que parmi ce qu'il a le droit de voir ; le reste est conservé tel quel
 const depart = () => [
@@ -54,7 +55,7 @@ function commencer() {
 function terminer(r) {
   formulaire({ titre: `${tr('Terminer le voyage')} : ${r.origine} → ${r.destination}`, champs: [...arrivee.map((c) => ({ ...c, req: true })), cFeuille, notes], valeur: { ...r, finDate: today(), finHeure: heure(), kmFin: '' }, dossier: 'voyages',
     valider: (v) => (nombre(v.kmFin) > 0 ? verifier(v) : 'Écrivez les kilomètres à l’arrivée.'),
-    surEnvoi(v) { enregistrer('voyages', v); suivreKm(v); toast(`${kmVoyage(v)} km · ${enHeures(dureeVoyage(v))}`, 'success', 6000); } });
+    surEnvoi(v) { enregistrer('voyages', v); suivreKm(v); majSuivi(v); toast(`${kmVoyage(v)} km · ${enHeures(dureeVoyage(v))}`, 'success', 6000); } });
 }
 function versDeca(r) {
   const c = chargeurs().find((x) => x.cargador.toLowerCase() === chargeurDe(r).toLowerCase()); const x = vehicule(r.vehicule);
@@ -67,7 +68,7 @@ export const voyages = creerModule({
   texte: (r) => [`${r.origine} → ${r.destination}`, r.conducteur, nomVehicule(r), chargeurDe(r), r.date].join(' '),
   filtre: { tous: 'Tous les voyages', test: (r, v) => (v === 'mois' ? (r.date || '').startsWith(today().slice(0, 7)) : fini(r) === (v === 'fini')), options: [['cours', 'En cours'], ['fini', 'Terminés'], ['mois', 'Ce mois-ci']] },
   get champs() { return [...depart(), ...arrivee, notes]; }, valider: verifier,
-  avantEnvoi: (v) => { suivreKm(v); return { ...v, plaque: vehicule(v.vehicule)?.plaque || v.plaque || '' }; },
+  avantEnvoi: (v) => { suivreKm(v); const nv = { ...v, plaque: vehicule(v.vehicule)?.plaque || v.plaque || '' }; majSuivi(nv); return nv; },
   boutons: `<button type="button" class="btn-secondary btn-sm" data-do="carte">🗺️ ${tr('Voir la carte')}</button><button type="button" class="btn-secondary btn-sm" data-do="ajouter">➕ ${tr('Voyage passé')}</button><button type="button" class="btn-primary btn-sm" data-do="commencer">▶️ ${tr('Commencer un voyage')}</button>`,
   haut() {
     const m = donnees.voyages.filter((v) => (v.date || '').startsWith(today().slice(0, 7)) && fini(v));
@@ -77,14 +78,14 @@ export const voyages = creerModule({
   get colonnes() { return [
     { label: 'Trajet', render: (r) => `<strong>${esc(r.origine)} → ${esc(r.destination)}</strong><br><small>${esc(r.conducteur)} · ${esc(nomVehicule(r))}${chargeurDe(r) ? ` · ${esc(chargeurDe(r))}` : ''}</small>` },
     { label: 'Départ', render: (r) => `${fmtDate(r.date)}<br><bdi>${esc(r.heure)}</bdi>` },
-    { label: 'Arrivée', render: (r) => (fini(r) ? `${fmtDate(r.finDate)}<br><bdi>${esc(r.finHeure)}</bdi>` : badge('En cours', 'info')) },
+    { label: 'Arrivée', render: (r) => (fini(r) ? `${fmtDate(r.finDate)}<br><bdi>${esc(r.finHeure)}</bdi>` : badge('En cours', 'info')) + (r.livraison ? `<br>${badge('✍️ Signé', 'success')}` : '') },
     { label: 'Durée', render: (r) => (fini(r) ? enHeures(dureeVoyage(r)) : '—') },
     { label: 'Km', render: (r) => (kmVoyage(r) ? `<strong>${kmVoyage(r).toLocaleString('fr-FR')}</strong><br><small>${nombre(r.kmDebut)} → ${nombre(r.kmFin)}</small>` : `<small>${nombre(r.kmDebut)} →</small>`) },
     ...(peutVoir('couts') ? [{ label: 'Gain', render: (r) => celluleGain(r, kmVoyage(r)) }] : [])
   ]; },
-  actions: (r) => (peutModifier('couts') ? bouton('cout', r.id, '💶', 'Prix et gain') : '') + bouton('carteUn', r.id, '🗺️', 'Voir sur la carte') + (r.feuille ? bouton('feuille', r.id, '🗂️', 'Voir la feuille de route') : '') + (fini(r) ? '' : bouton('terminer', r.id, '⏹️', 'Terminer le voyage')) + (peutModifier('deca') && peutVoir('deca') ? bouton('deca', r.id, '📄', 'Créer le DeCA de ce voyage') : ''),
+  actions: (r) => (peutModifier('couts') ? bouton('cout', r.id, '💶', 'Prix et gain') : '') + bouton('carteUn', r.id, '🗺️', 'Voir sur la carte') + (r.feuille ? bouton('feuille', r.id, '🗂️', 'Voir la feuille de route') : '') + (fini(r) ? '' : bouton('terminer', r.id, '⏹️', 'Terminer le voyage')) + (peutModifier('voyages') ? (r.livraison ? bouton('bon', r.id, '🧾', 'Voir le bon de livraison signé') : bouton('signer', r.id, '✍️', 'Faire signer la livraison')) + bouton('suivi', r.id, '📍', 'Lien de suivi pour le client') : (r.livraison ? bouton('bon', r.id, '🧾', 'Voir le bon de livraison signé') : '')) + (peutModifier('deca') && peutVoir('deca') ? bouton('deca', r.id, '📄', 'Créer le DeCA de ce voyage') : ''),
   faire(a, r) {
-    const actions = { commencer, terminer: () => terminer(r), deca: () => versDeca(r), feuille: () => ouvrirFichier(r.feuille), cout: () => editerCout(r, kmVoyage(r)), carteUn: () => voirCarte(r, kmVoyage), carte: () => { location.hash = '#/carte'; } };
+    const actions = { commencer, terminer: () => terminer(r), signer: () => faireSigner(r), bon: () => voirLivraison(r), suivi: () => partagerSuivi(r), deca: () => versDeca(r), feuille: () => ouvrirFichier(r.feuille), cout: () => editerCout(r, kmVoyage(r)), carteUn: () => voirCarte(r, kmVoyage), carte: () => { location.hash = '#/carte'; } };
     if (!actions[a]) return false;
     actions[a](); return true;
   },

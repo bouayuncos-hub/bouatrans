@@ -27,7 +27,7 @@ export const depenses = creerModule({
     { n: 'fournisseur', l: 'Fournisseur' },
     { n: 'paiement', l: 'Moyen de paiement', t: 'select', options: PAIEMENTS, def: 'Carte' },
     { n: 'vehicule', l: 'Véhicule', t: 'select', brut: true, options: () => [['', '—'], ...donnees.vehicules.map((v) => [v.id, `${v.nom}${v.plaque ? ` (${v.plaque})` : ''}`])] },
-    { n: 'justificatif', l: 'Justificatif (scanner, photo ou PDF)', t: 'file', accept: 'image/*,application/pdf', large: true }
+    { n: 'justificatif', l: 'Justificatif (scanner, photo ou PDF)', t: 'file', accept: 'image/*,application/pdf', large: true, lire: 'depense' }
   ],
   valider: (v) => v.montant > 0 ? '' : 'Le montant doit être supérieur à zéro.',
   haut() {
@@ -41,10 +41,11 @@ export const depenses = creerModule({
     { label: 'Catégorie', render: (r) => badge(r.categorie || 'Autre') },
     { label: 'Montant', render: (r) => `<strong>${fmtMoney(r.montant)}</strong>` }
   ],
-  boutons: `<button type="button" class="btn-secondary btn-sm" data-do="scanDep">📄 ${tr('Scanner un ticket')}</button><button type="button" class="btn-secondary btn-sm" data-do="photoDep">📷 ${tr('Photo')}</button><button type="button" class="btn-primary btn-sm" data-do="ajouter">${tr('➕ Ajouter')}</button>`,
+  boutons: `<button type="button" class="btn-secondary btn-sm" data-do="gestoria">📊 ${tr('Export gestoría')}</button><button type="button" class="btn-secondary btn-sm" data-do="scanDep">📄 ${tr('Scanner un ticket')}</button><button type="button" class="btn-secondary btn-sm" data-do="photoDep">📷 ${tr('Photo')}</button><button type="button" class="btn-primary btn-sm" data-do="ajouter">${tr('➕ Ajouter')}</button>`,
   actions: (r) => r.justificatif ? bouton('fichier', r.id, '📎', 'Voir le justificatif') : '',
   faire(a, r, api) {
     if (a === 'fichier') { ouvrirFichier(r.justificatif); return true; }
+    if (a === 'gestoria') { import('./gestoria.js').then((m) => m.ouvrirExport()); return true; }
     if (a === 'scanDep') { api.ouvrir(); document.querySelector('#modal [data-scan=justificatif]')?.click(); return true; }
     if (a === 'photoDep') { api.ouvrir(); document.querySelector('#modal .piece-camera')?.click(); return true; }
   },

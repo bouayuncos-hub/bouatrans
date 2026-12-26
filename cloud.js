@@ -174,6 +174,10 @@ export function enregistrer(col, item, { silencieux = false } = {}) {
   apresEcriture(col, { ...data, id });
   return id;
 }
+/* Suivi d'un voyage pour le client : lisible par toute personne qui a le code secret (32 caractères) */
+export const espaceId = () => base();
+export const publierSuivi = (code, data) => setDoc(doc(db, 'users', base(), 'suivivoyage', code), propre(data)).catch(signaler);
+export const majChamp = (col, id, champ, val) => updateDoc(refItem(col, id), { [champ]: propre(val) });
 export const majKm = (id, km) => updateDoc(doc(db, 'users', base(), 'vehicules', id), { km }).catch(signaler);
 export function supprimer(col, id) {
   deleteDoc(refItem(col, id)).catch(signaler);

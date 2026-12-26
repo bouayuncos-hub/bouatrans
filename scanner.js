@@ -268,8 +268,9 @@ export function scanner({ titre = 'Scanner un document', sortie = 'pdf', nom = '
     }
     async function terminer() {
       const date = new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-');
-      if (sortie === 'jpg') return fermer(await Promise.all(pages.map(async (c, i) => new File([await versBlob(c, 0.85)], `${nom}-${date}${pages.length > 1 ? `-${i + 1}` : ''}.jpg`, { type: 'image/jpeg' }))));
-      fermer([new File([await enPdf(pages)], `${nom}-${date}.pdf`, { type: 'application/pdf' })]);
+      if (sortie === 'jpg') return fermer(await Promise.all(pages.map(async (c, i) => Object.assign(new File([await versBlob(c, 0.85)], `${nom}-${date}${pages.length > 1 ? `-${i + 1}` : ''}.jpg`, { type: 'image/jpeg' }), { _toile: c }))));
+      const premiere = pages[0];
+      fermer([Object.assign(new File([await enPdf(pages)], `${nom}-${date}.pdf`, { type: 'application/pdf' }), { _toile: premiere })]);
     }
     viseur();
   });
@@ -281,6 +282,7 @@ export async function scannerVersChamp(input, nom) {
   const [f] = await scanner({ sortie: pdf ? 'pdf' : 'jpg', nom });
   if (!f) return;
   const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files;
+  input._toile = f._toile || null; // première page, pour la lecture automatique
   if (!input.closest('.piece')) {
     const info = input.parentElement.querySelector('.scan-pret') || Object.assign(document.createElement('small'), { className: 'scan-pret' });
     info.textContent = `✅ ${tr('Scan prêt :')} ${f.name} (${Math.round(f.size / 1024)} Ko)`;

@@ -5,7 +5,8 @@ import { tr, langue } from './langue.js';
 import { $, $$, esc, lignesHtml, fmtDate, fmtMoney, today, plusJours, nombre, arrondi, badge, bouton, openModal, closeModal, toast, apercu } from './outils.js';
 import { donnees, enregistrer, peutModifier, demanderSignature, retirerSignature, lienSignature, envoyerFichier, supprimerFichier, dernierNumero } from './cloud.js';
 import { partagerLien } from './liens.js';
-import { creerModule, champHtml, lireFormulaire, formulaire, ouvrirFichier } from './crud.js';
+import { creerModule, champHtml, lireFormulaire, formulaire, ouvrirFichier, boutonDictee } from './crud.js';
+import { ouvrirExport, empreinteFacture, empreinteCourte } from './gestoria.js';
 import { totaux, documentHtml } from './document.js';
 export { totaux };
 
@@ -68,7 +69,7 @@ function editer(f) {
       <div id="lignes">${v.lignes.map(ligneHtml).join('')}</div>
       <div class="btn-row"><button type="button" class="btn-secondary btn-sm" data-l="ajouter">${tr('➕ Ajouter une ligne')}</button></div>
       <div class="form-grid espace">${champHtml(PIECE, v.piece)}</div>
-      <div class="form-field espace"><label for="f-notes">${tr('Notes (affichées sur le document)')}</label><textarea class="input" id="f-notes" name="notes" maxlength="2000">${esc(v.notes)}</textarea></div>
+      <div class="form-field espace"><label for="f-notes">${tr('Notes (affichées sur le document)')}</label><div class="dictee-zone"><textarea class="input" id="f-notes" name="notes" maxlength="2000">${esc(v.notes)}</textarea>${boutonDictee('f-notes')}</div></div>
       <p class="resume" id="total-fac"></p>
       <p class="form-erreur hidden" role="alert"></p>
       <div class="form-actions"><button type="button" class="btn-secondary" data-action="close-modal">${tr('Annuler')}</button><button type="submit" class="btn-primary">${tr('Enregistrer le brouillon')}</button></div>
@@ -119,7 +120,7 @@ function editer(f) {
 }
 
 /* ---------- Actions ---------- */
-function emettre(f) {
+async function emettre(f) {
   const e = donnees.entreprise;
   if (f.type === 'facture' && (!e.nif || !e.adresse)) {
     toast('Complétez d’abord le NIF et l’adresse de votre entreprise dans Paramètres.', 'error', 7000); return;
@@ -131,17 +132,20 @@ function emettre(f) {
   }
   const numero = prochainNumero(prefixe, f.date);
   if (!confirm(tr('Émettre sous le numéro {n} ? Le document ne pourra plus être modifié.', { n: numero }))) return;
-  enregistrer('factures', { ...f, numero, statut: 'envoyee', emetteur: identite(e) });
+  const emise = { ...f, numero, statut: 'envoyee', emetteur: identite(e) };
+  enregistrer('factures', { ...emise, ...(await empreinteFacture(emise, e)) });
   toast(`✔ ${numero}`, 'success');
 }
-function rectifier(f) {
+async function rectifier(f) {
   const numero = prochainNumero('REC', today());
   if (!confirm(tr('Annuler la facture {a} en créant la facture rectificative {b} ?', { a: f.numero, b: numero }))) return;
   const { id, datePaiement, signature, ...copie } = f;
-  enregistrer('factures', {
+  const rect = {
     ...copie, numero, date: today(), echeance: '', statut: 'rectificative', rectifie: f.numero, creeLe: new Date().toISOString(),
     emetteur: identite(donnees.entreprise), lignes: f.lignes.map((l) => ({ ...l, qte: -nombre(l.qte) }))
-  });
+  };
+  delete rect.empreinte; delete rect.empreintePrecedente; delete rect.horodatage;
+  enregistrer('factures', { ...rect, ...(await empreinteFacture(rect, donnees.entreprise)) });
   enregistrer('factures', { ...f, statut: 'rectifiee' });
   toast(`✔ ${f.numero} → ${numero}`, 'success');
 }
@@ -164,14 +168,14 @@ export const factures = creerModule({
   tri: (a, b) => (b.date || '').localeCompare(a.date || '') || (b.creeLe || '').localeCompare(a.creeLe || ''),
   texte: (r) => [r.numero, r.client?.nom, ...(r.lignes || []).map((l) => l.des)].join(' '),
   filtre: { tous: 'Tout afficher', test: (r, v) => v === 'retard' ? factureEnRetard(r) : v === 'brouillon' ? r.statut === 'brouillon' : r.type === v && r.statut !== 'brouillon', options: [['facture', 'Factures émises'], ['devis', 'Devis émis'], ['brouillon', 'Brouillons'], ['retard', 'En retard']] },
-  boutons: `<button type="button" class="btn-secondary btn-sm" data-do="devis">${tr('➕ Devis')}</button><button type="button" class="btn-primary btn-sm" data-do="facture">${tr('➕ Facture')}</button>`,
+  boutons: `<button type="button" class="btn-secondary btn-sm" data-do="gestoria">📊 ${tr('Export gestoría')}</button><button type="button" class="btn-secondary btn-sm" data-do="devis">${tr('➕ Devis')}</button><button type="button" class="btn-primary btn-sm" data-do="facture">${tr('➕ Facture')}</button>`,
   colonnes: [
     { label: 'Numéro', render: (r) => `<strong class="insecable">${esc(r.numero || '—')}</strong><br><small>${tr(r.rectifie ? 'Rectificative' : r.type === 'devis' ? 'Devis' : 'Facture')}</small>` },
     { label: 'Client', render: (r) => esc(r.client?.nom || '—') },
     { label: 'Date', render: (r) => fmtDate(r.date) },
     { label: 'Échéance', render: (r) => fmtDate(r.echeance) },
     { label: 'À payer', render: (r) => `<strong>${fmtMoney(totaux(r).net)}</strong>` },
-    { label: 'Statut', render: (r) => badge(...statut(r)) + (signatureDe(r)?.statut === 'signe' ? `<br><small>✍️ ${esc(signatureDe(r).signataire)}</small>` : '') }
+    { label: 'Statut', render: (r) => badge(...statut(r)) + (r.empreinte ? `<br><small class="empreinte" title="${esc(r.empreinte)}">🔗 ${empreinteCourte(r)}</small>` : '') + (signatureDe(r)?.statut === 'signe' ? `<br><small>✍️ ${esc(signatureDe(r).signataire)}</small>` : '') }
   ],
   standard: (r) => r.statut === 'brouillon', // modifier / supprimer : brouillons seulement
   actions(r) {
@@ -190,6 +194,7 @@ export const factures = creerModule({
   faire(a, r) {
     const statutVers = (s, plus = {}) => enregistrer('factures', { ...r, statut: s, ...plus });
     const actions = {
+      gestoria: () => ouvrirExport(),
       devis: () => editer({ type: 'devis' }),
       facture: () => editer({ type: 'facture' }),
       modifier: () => editer(r),

@@ -10,7 +10,12 @@ const lib = (l, v) => (l.find((x) => x[0] === v) || [v, v || '—'])[1];
 /* ---------- Véhicules ---------- */
 const GENRE_V = [['camion', 'Camion'], ['tracteur', 'Tracteur routier'], ['remorque', 'Remorque'], ['fourgon', 'Fourgon'], ['voiture', 'Voiture'], ['autre', 'Autre']];
 const ECHEANCES = [['itv', 'ITV / Contrôle technique'], ['assurance', 'Assurance'], ['tachygraphe', 'Tachygraphe'], ['entretien', 'Prochain entretien'], ['licence', 'Carte de transport']];
-export const echeancesVehicule = (v) => v.statut === 'vendu' ? [] : ECHEANCES.filter(([k]) => v[k] && v[k] <= plusJours(today(), 30)).map(([k, l]) => ({ l, date: v[k], passe: v[k] < today() }));
+const ALERTE_KM = 2000; // prévenu 2 000 km avant la révision
+export const echeancesVehicule = (v) => v.statut === 'vendu' ? [] : [
+  ...ECHEANCES.filter(([k]) => v[k] && v[k] <= plusJours(today(), 30)).map(([k, l]) => ({ l, date: v[k], passe: v[k] < today() })),
+  ...(nombre(v.revisionKm) > 0 && nombre(v.km) >= nombre(v.revisionKm) - ALERTE_KM ? [{ l: 'Révision', km: nombre(v.revisionKm), passe: nombre(v.km) >= nombre(v.revisionKm) }] : [])
+];
+const texteEcheance = (e) => (e.km ? `${tr(e.l)} : ${e.km.toLocaleString('fr-FR')} km` : `${tr(e.l)} : ${fmtDate(e.date)}`);
 export const vehicules = creerModule({
   col: 'vehicules', titre: 'Véhicules', singulier: 'véhicule', icone: '🚚', vide: 'Aucun véhicule.',
   nom: (r) => r.nom, tri: alpha, texte: (r) => [r.nom, r.plaque, r.marque, r.conducteur].join(' '),
@@ -23,6 +28,7 @@ export const vehicules = creerModule({
     { n: 'conducteur', l: 'Conducteur habituel' },
     { n: 'km', l: 'Kilométrage', t: 'number', step: '1', min: 0, def: 0 },
     ...ECHEANCES.map(([n, l]) => ({ n, l, t: 'date' })),
+    { n: 'revisionKm', l: 'Prochaine révision au km (alerte 2 000 km avant)', t: 'number', step: '1', min: 0, def: '' },
     { n: 'statut', l: 'Statut', t: 'select', options: [['actif', 'En service'], ['garage', 'Au garage'], ['vendu', 'Vendu']] },
     { n: 'notes', l: 'Notes', t: 'textarea', large: true }
   ],
@@ -30,7 +36,7 @@ export const vehicules = creerModule({
     { label: 'Véhicule', render: (r) => `<strong>${esc(r.nom)}</strong>${r.plaque ? `<br><small>${esc(r.plaque)}</small>` : ''}` },
     { label: 'Type', render: (r) => esc(tr(lib(GENRE_V, r.genre))) },
     { label: 'Kilométrage', render: (r) => `${nombre(r.km).toLocaleString('fr-FR')} km` },
-    { label: 'Échéances', render: (r) => echeancesVehicule(r).map((e) => badge(`${tr(e.l)} : ${fmtDate(e.date)}`, e.passe ? 'danger' : 'warn')).join(' ') || badge('À jour', 'success') },
+    { label: 'Échéances', render: (r) => echeancesVehicule(r).map((e) => badge(texteEcheance(e), e.passe ? 'danger' : 'warn')).join(' ') || badge('À jour', 'success') },
     { label: 'Statut', render: (r) => badge({ garage: 'Au garage', vendu: 'Vendu' }[r.statut] || 'En service', r.statut === 'garage' ? 'warn' : 'info') }
   ],
   actions: (r) => bouton('dossier', r.id, '📂', 'Voir les dépenses du véhicule'),

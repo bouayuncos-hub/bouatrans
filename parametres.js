@@ -5,6 +5,7 @@ import { donnees, LISTES, enregistrer, enregistrerEntreprise, utilisateur } from
 import { champHtml, lireFormulaire } from './crud.js';
 import { logoHtml } from './document.js';
 import { sectionHtml, brancher } from './notifications.js';
+import { sectionVerrou, brancherVerrou } from './verrou.js';
 import { estProprietaire, quitterEquipe, nomEmploye, fermerAnciensLiens } from './cloud.js';
 
 const champs = [
@@ -82,6 +83,7 @@ export const parametres = {
       <section class="bloc"><h2>${tr('🎨 Apparence et application')}</h2><div class="btn-row">
         <button type="button" class="btn-secondary" data-do="theme">${tr('🌓 Thème clair / sombre')}</button>
         <button type="button" class="btn-secondary" data-action="installer">${tr('📲 Installer l’application')}</button></div></section>
+      ${sectionVerrou()}
       ${sectionHtml()}
       <section class="bloc"><h2>${tr('💾 Sauvegarde')}</h2><p class="aide">${tr('Vos données sont dans le cloud. Vous pouvez en garder une copie (sans les fichiers joints).')}</p><div class="btn-row">
         <button type="button" class="btn-secondary" data-do="exporter">${tr('⬇️ Télécharger une sauvegarde')}</button>
@@ -93,7 +95,7 @@ export const parametres = {
       $$('.bloc', el).filter((b) => !b.querySelector('[data-do=theme], #notif-zone')).forEach((b) => b.remove());
       el.insertAdjacentHTML('beforeend', `<section class="bloc"><h2>👥 ${tr('Mon équipe')}</h2><p class="aide">${esc(tr('Vous travaillez dans l’espace de {nom}.', { nom: donnees.entreprise.nom }))} (${esc(nomEmploye())})</p><button type="button" class="btn-danger" data-do="quitter">${tr('Quitter cette équipe')}</button></section>`);
     }
-    brancher(el);
+    brancher(el); brancherVerrou(el);
     const logoFichier = $('#logo-fichier', el);
     if (logoFichier) logoFichier.onchange = async (e) => {
       const f = e.target.files[0]; e.target.value = '';
